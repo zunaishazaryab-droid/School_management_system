@@ -1,0 +1,323 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{% if IS_URDU %}چھٹیوں کا بیلنس{% else %}Leave Balance{% endif %} | {{ school_settings.school_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .balance-page-wrapper {
+        padding: 6px 0 35px;
+        max-width: 1100px;
+    }
+
+    /* Minimal Clean Header */
+    .balance-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .balance-page-header h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .balance-page-header p {
+        color: #64748b;
+        font-size: 13.5px;
+        margin: 3px 0 0;
+    }
+
+    .balance-nav-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    .btn-nav-link {
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s;
+    }
+    .btn-nav-primary {
+        background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+    .btn-nav-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(37, 99, 235, 0.32);
+    }
+    .btn-nav-outline {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+    }
+    .btn-nav-outline:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+    }
+
+    /* Staff Profile Bar / Selector */
+    .teacher-badge-bar {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px 20px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .teacher-profile-summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .teacher-avatar-circle {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 700;
+        border: 2px solid #bfdbfe;
+    }
+    .teacher-info-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    .teacher-info-meta {
+        font-size: 12.5px;
+        color: #64748b;
+    }
+
+    .staff-selector-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .staff-selector-form label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #475569;
+    }
+    .staff-selector-form select {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        color: #0f172a;
+        background: #ffffff;
+        outline: none;
+        min-width: 180px;
+        cursor: pointer;
+    }
+    .staff-selector-form select:focus {
+        border-color: #2563eb;
+    }
+
+    /* Cards Grid matching Punjab HRMIS SIS Layout */
+    .hrmis-balance-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 22px;
+        align-items: start;
+    }
+
+    /* Individual Leave Category Table Card */
+    .balance-table-card {
+        background: #ffffff;
+        border: 1px solid #d4d4d4;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .balance-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        color: #2b2b2b;
+    }
+
+    /* Card Header */
+    .balance-table thead th {
+        background-color: #f7f9fa;
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 15px;
+        text-align: center;
+        padding: 12px 14px;
+        border-bottom: 1px solid #d4d4d4;
+        letter-spacing: 0.2px;
+    }
+
+    /* Card Body Rows */
+    .balance-table tbody td {
+        padding: 10px 16px;
+        border-bottom: 1px solid #e3e6e8;
+        vertical-align: middle;
+    }
+    .balance-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .balance-table tbody td.td-label {
+        width: 52%;
+        font-weight: 500;
+        color: #475569;
+        background-color: #ffffff;
+        border-right: 1px solid #e3e6e8;
+        {% if IS_URDU %}
+        text-align: right;
+        border-right: none;
+        border-left: 1px solid #e3e6e8;
+        {% else %}
+        text-align: left;
+        {% endif %}
+    }
+
+    .balance-table tbody td.td-value {
+        width: 48%;
+        font-weight: 700;
+        color: #0f172a;
+        {% if IS_URDU %}
+        text-align: right;
+        padding-right: 18px;
+        {% else %}
+        text-align: left;
+        padding-left: 18px;
+        {% endif %}
+    }
+
+    .balance-table tbody td.td-value.update-type {
+        font-weight: 600;
+        color: #334155;
+    }
+
+    /* Subdued highlight for remaining leaves */
+    .rem-highlight {
+        color: #2563eb !important;
+        font-weight: 800 !important;
+        font-size: 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="balance-page-wrapper">
+    <!-- Clean Minimal Header: No bulky green hero banner -->
+    <div class="balance-page-header">
+        <div>
+            <h1>📊 {% if IS_URDU %}چھٹیوں کا بیلنس{% else %}Leave Balance{% endif %}</h1>
+            <p>{% if IS_URDU %}سالانہ رخصت کی تفصیل اور دستیاب بیلنس برائے سال {{ current_year }}۔{% else %}Annual leave entitlement vs. utilized days for calendar year {{ current_year }}.{% endif %}</p>
+        </div>
+        <div class="balance-nav-actions">
+            <a href="{% url 'teachers:leave_list' %}" class="btn-nav-link btn-nav-outline">
+                📋 {% if IS_URDU %}چھٹیوں کی فہرست{% else %}Leave List{% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Teacher Profile Bar (with Staff Switcher for Managers) -->
+    <div class="teacher-badge-bar">
+        <div class="teacher-profile-summary">
+            <div class="teacher-avatar-circle">
+                {{ teacher_profile.user.first_name|default:"T"|slice:":1"|upper }}
+            </div>
+            <div>
+                <div class="teacher-info-name">
+                    {{ teacher_profile.get_full_name }}
+                </div>
+                <div class="teacher-info-meta">
+                    {{ teacher_profile.get_designation_display }} &bull; {{ teacher_profile.employee_id|default:"EMP-FACULTY" }} &bull; {{ teacher_profile.department|default:"Academics" }}
+                </div>
+            </div>
+        </div>
+
+        {% if is_manager and all_teachers %}
+        <form method="get" class="staff-selector-form">
+            <label for="teacherSelector">{% if IS_URDU %}اسٹاف منتخب کریں:{% else %}Staff Member:{% endif %}</label>
+            <select name="teacher_id" id="teacherSelector" onchange="this.form.submit()">
+                {% for t in all_teachers %}
+                <option value="{{ t.id }}" {% if selected_teacher_id == t.id|stringformat:"s" %}selected{% endif %}>
+                    {{ t.get_full_name }} ({{ t.get_designation_display }})
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Exact Punjab HRMIS SIS Leave Balance Tables -->
+    <div class="hrmis-balance-grid">
+        {% for card in balance_cards %}
+        <div class="balance-table-card">
+            <table class="balance-table">
+                <thead>
+                    <tr>
+                        <th colspan="2">
+                            {% if IS_URDU %}{{ card.category_ur }}{% else %}{{ card.category }}{% endif %}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="td-label">
+                            {% if IS_URDU %}کل دستیاب:{% else %}Total Available:{% endif %}
+                        </td>
+                        <td class="td-value">
+                            {{ card.available }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="td-label">
+                            {% if IS_URDU %}کل حاصل کردہ:{% else %}Total Availed:{% endif %}
+                        </td>
+                        <td class="td-value">
+                            {{ card.availed }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="td-label">
+                            {% if IS_URDU %}بقیہ چھٹیاں:{% else %}Remaining Leaves:{% endif %}
+                        </td>
+                        <td class="td-value {% if card.remaining %}rem-highlight{% endif %}">
+                            {{ card.remaining }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="td-label">
+                            {% if IS_URDU %}اپڈیٹ کی قسم:{% else %}Leave Update Type:{% endif %}
+                        </td>
+                        <td class="td-value update-type">
+                            {% if IS_URDU %}{{ card.update_type_ur }}{% else %}{{ card.update_type }}{% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

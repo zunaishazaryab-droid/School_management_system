@@ -1,0 +1,562 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{% if IS_URDU %}چھٹیوں کی فہرست{% else %}Leave List{% endif %} | {{ school_settings.school_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* System Native Theme (Slate & Royal Blue) */
+    .leave-page-wrapper {
+        padding: 6px 0 30px;
+    }
+
+    /* Clean, Minimal Header */
+    .leave-minimal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .leave-minimal-header h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .leave-minimal-header p {
+        color: #64748b;
+        font-size: 13.5px;
+        margin: 2px 0 0;
+    }
+
+    .btn-apply-primary {
+        background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+        color: #ffffff !important;
+        padding: 9px 20px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        transition: all 0.2s;
+    }
+    .btn-apply-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Native Card Container */
+    .leave-card-box {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        padding: 20px 22px 24px;
+        overflow: hidden;
+    }
+
+    /* Top Controls Bar */
+    .leave-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 13.5px;
+        color: #334155;
+    }
+    .entries-control {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .entries-control select {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 13px;
+        background: #fff;
+        color: #0f172a;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.15s;
+    }
+    .entries-control select:focus {
+        border-color: #2563eb;
+    }
+
+    .search-control {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .search-control input {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        width: 220px;
+        outline: none;
+        color: #0f172a;
+        transition: all 0.15s;
+    }
+    .search-control input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Sleek System Table */
+    .leave-table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+    .system-leave-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        color: #1e293b;
+        background: #ffffff;
+        white-space: nowrap;
+    }
+    /* Signature Brand Navy / Indigo Header */
+    .system-leave-table thead th {
+        background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        text-align: center;
+        padding: 12px 14px;
+        font-size: 12.5px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        vertical-align: middle;
+        user-select: none;
+    }
+    .system-leave-table thead th.th-left {
+        text-align: left;
+    }
+    [dir="rtl"] .system-leave-table thead th.th-left {
+        text-align: right;
+    }
+
+    .system-leave-table tbody td {
+        padding: 11px 14px;
+        border: 1px solid #e2e8f0;
+        vertical-align: middle;
+        text-align: center;
+        font-size: 13px;
+    }
+    .system-leave-table tbody tr:nth-child(even) {
+        background-color: #f8fafc;
+    }
+    .system-leave-table tbody tr:hover {
+        background-color: #eff6ff !important;
+    }
+
+    .col-staff-name {
+        text-align: left;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    [dir="rtl"] .col-staff-name {
+        text-align: right;
+    }
+    .col-purpose {
+        text-align: left;
+        white-space: normal;
+        max-width: 260px;
+        min-width: 160px;
+        font-weight: 500;
+        color: #1e293b;
+    }
+    [dir="rtl"] .col-purpose {
+        text-align: right;
+    }
+
+    /* Days Pill Badge (System Royal Blue) */
+    .days-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 13px;
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* System Status Badges */
+    .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .badge-approved {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+    }
+    .badge-pending {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .badge-rejected {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+    }
+
+    .attachment-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        background: #f1f5f9;
+        color: #2563eb;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .attachment-link:hover {
+        background: #e2e8f0;
+        color: #1d4ed8;
+    }
+
+    /* Bottom Controls */
+    .leave-bottom-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 16px;
+        font-size: 13px;
+        color: #64748b;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .pagination-wrapper {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+    }
+    .page-nav-btn {
+        padding: 5px 12px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 500;
+        transition: all 0.15s;
+    }
+    .page-nav-btn:hover:not(.disabled) {
+        background: #2563eb;
+        color: #ffffff;
+        border-color: #2563eb;
+    }
+    .page-nav-btn.active {
+        background: #2563eb;
+        color: #ffffff;
+        border-color: #2563eb;
+        font-weight: 600;
+    }
+    .page-nav-btn.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .empty-placeholder {
+        text-align: center;
+        padding: 45px 16px;
+        color: #94a3b8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="leave-page-wrapper">
+    <!-- Minimal Clean Header: Title + Apply Button only -->
+    <div class="leave-minimal-header">
+        <div>
+            <h1>📋 {% if IS_URDU %}چھٹیوں کی فہرست{% else %}Leave List{% endif %}</h1>
+            <p>{% if IS_URDU %}اسٹاف کی تمام چھٹیوں کی تعداد، وجوہات اور تواریخ کا مکمل ریکارڈ۔{% else %}Complete record of staff leaves, days taken, reasons, and dates.{% endif %}</p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for msg in messages %}
+        <div style="margin-bottom: 14px; padding: 11px 16px; border-radius: 8px; font-size: 13.5px;
+            background: {% if 'error' in msg.tags %}#fee2e2{% elif 'warning' in msg.tags %}#fef3c7{% else %}#dcfce7{% endif %};
+            color: {% if 'error' in msg.tags %}#b91c1c{% elif 'warning' in msg.tags %}#92400e{% else %}#15803d{% endif %}; border: 1px solid {% if 'error' in msg.tags %}#fca5a5{% elif 'warning' in msg.tags %}#fde68a{% else %}#86efac{% endif %};">
+            {{ msg }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Main Clean Table Card -->
+    <div class="leave-card-box">
+        <!-- Top Bar: Entries & Search only -->
+        <div class="leave-top-bar">
+            <div class="entries-control">
+                <label for="entriesCount">{% if IS_URDU %}دکھائیں{% else %}Show{% endif %}</label>
+                <select id="entriesCount">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">{% if IS_URDU %}تمام{% else %}All{% endif %}</option>
+                </select>
+                <span>{% if IS_URDU %}اندراجات{% else %}entries{% endif %}</span>
+            </div>
+
+            <div class="search-control">
+                <label for="leaveSearchInput">{% if IS_URDU %}تلاش کریں:{% else %}Search:{% endif %}</label>
+                <input type="text" id="leaveSearchInput" placeholder="{% if IS_URDU %}وجہ، تاریخ، اسٹاف ممبر...{% else %}Search leaves, reason, staff...{% endif %}">
+            </div>
+        </div>
+
+        <!-- Table Grid with Native System Brand Header -->
+        <div class="leave-table-responsive">
+            <table class="system-leave-table" id="staffLeaveTable">
+                <thead>
+                    <tr>
+                        {% if is_manager %}
+                        <th class="th-left">
+                            {% if IS_URDU %}اسٹاف ممبر{% else %}Staff Member{% endif %}
+                        </th>
+                        {% endif %}
+                        <th>
+                            {% if IS_URDU %}چھٹی کی قسم{% else %}Leave Type{% endif %}
+                        </th>
+                        <th>
+                            {% if IS_URDU %}شروع تاریخ{% else %}Leave From{% endif %}
+                        </th>
+                        <th>
+                            {% if IS_URDU %}ختم تاریخ{% else %}Leave To{% endif %}
+                        </th>
+                        <th>
+                            {% if IS_URDU %}دنوں کی تعداد{% else %}No. of Days{% endif %}
+                        </th>
+                        <th class="th-left">
+                            {% if IS_URDU %}چھٹی کی وجہ{% else %}Purpose of Leave{% endif %}
+                        </th>
+                        <th>
+                            {% if IS_URDU %}واپسی رپورٹ{% else %}Report Back{% endif %}
+                        </th>
+                        <th>
+                            {% if IS_URDU %}تاریخِ جمع{% else %}Sub Date{% endif %}
+                        </th>
+                        <th>
+                            {% if IS_URDU %}اسٹیٹس{% else %}Status{% endif %}
+                        </th>
+                        <th>
+                            {% if IS_URDU %}منسلکہ{% else %}Attachment{% endif %}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="staffLeaveTbody">
+                    {% for leave in leaves %}
+                    <tr class="leave-data-row">
+                        {% if is_manager %}
+                        <td class="col-staff-name">
+                            <strong>{{ leave.teacher.get_full_name }}</strong>
+                            <div style="font-size: 11px; color: #64748b;">
+                                {{ leave.teacher.get_designation_display }}
+                                {% if leave.teacher.user.role == 'PRINCIPAL' %}
+                                    · <span style="color:#6d28d9; font-weight:700;">Principal</span>
+                                {% elif leave.teacher.user.role == 'COORDINATOR' %}
+                                    · <span style="color:#1d4ed8; font-weight:700;">Coordinator</span>
+                                {% elif leave.teacher.user.role == 'TEACHER' %}
+                                    · <span style="color:#15803d; font-weight:700;">Teacher</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        {% endif %}
+                        <td style="font-weight: 500;">
+                            {{ leave.get_leave_type_display }}
+                        </td>
+                        <td>{{ leave.start_date|date:"d-m-Y" }}</td>
+                        <td>{{ leave.end_date|date:"d-m-Y" }}</td>
+                        <td>
+                            <span class="days-pill">{{ leave.total_days }}</span>
+                        </td>
+                        <td class="col-purpose">
+                            {{ leave.reason }}
+                        </td>
+                        <td>
+                            {% if leave.report_back_date %}
+                                {{ leave.report_back_date|date:"d-m-Y" }}
+                            {% else %}
+                                {{ leave.end_date|date:"d-m-Y" }}
+                            {% endif %}
+                        </td>
+                        <td style="color: #64748b;">
+                            {{ leave.created_at|date:"d-m-Y" }}
+                        </td>
+                        <td>
+                            {% if leave.status == 'PENDING' %}
+                                <span class="badge-status badge-pending">⏳ {% if IS_URDU %}زیر التواء{% else %}Pending{% endif %}</span>
+                            {% elif leave.status == 'APPROVED' %}
+                                <span class="badge-status badge-approved">✅ {% if IS_URDU %}منظور شدہ{% else %}Approved{% endif %}</span>
+                                {% if leave.approved_by %}<div style="font-size: 10.5px; color: #64748b; margin-top: 2px;">by {{ leave.approved_by.get_full_name|default:leave.approved_by.username }}</div>{% endif %}
+                            {% else %}
+                                <span class="badge-status badge-rejected">❌ {% if IS_URDU %}مسترد{% else %}Rejected{% endif %}</span>
+                                {% if leave.approved_by %}<div style="font-size: 10.5px; color: #64748b; margin-top: 2px;">by {{ leave.approved_by.get_full_name|default:leave.approved_by.username }}</div>{% endif %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if leave.attachment %}
+                            <a href="{{ leave.attachment.url }}" target="_blank" class="attachment-link" title="Download / View Attachment">
+                                📎 {% if IS_URDU %}فائل{% else %}View{% endif %}
+                            </a>
+                            {% else %}
+                            <span style="color: #cbd5e1; font-size: 12px;">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}10{% else %}9{% endif %}" class="empty-placeholder">
+                            <div style="font-size: 38px; margin-bottom: 6px;">🌴</div>
+                            <div style="font-size: 15px; font-weight: 600; color: #475569;">
+                                {% if IS_URDU %}کوئی چھٹی کا ریکارڈ موجود نہیں ہے{% else %}No leave records found{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Bottom Bar: Showing count & Pagination -->
+        <div class="leave-bottom-bar">
+            <div id="entriesInfo">
+                {% if IS_URDU %}
+                دکھائے جا رہے ہیں 1 سے <span id="numShowing">0</span> کل <span id="numTotal">{{ leaves|length }}</span> اندراجات میں سے
+                {% else %}
+                Showing 1 to <span id="numShowing">0</span> of <span id="numTotal">{{ leaves|length }}</span> entries
+                {% endif %}
+            </div>
+            <div class="pagination-wrapper">
+                <button class="page-nav-btn" id="btnPagePrev" onclick="navigatePage(-1)">
+                    {% if IS_URDU %}پچھلا{% else %}Previous{% endif %}
+                </button>
+                <div id="pageBtnContainer" style="display: flex; gap: 4px;"></div>
+                <button class="page-nav-btn" id="btnPageNext" onclick="navigatePage(1)">
+                    {% if IS_URDU %}اگلا{% else %}Next{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('leaveSearchInput');
+        const entriesSelect = document.getElementById('entriesCount');
+        const tbody = document.getElementById('staffLeaveTbody');
+        const rows = Array.from(tbody.querySelectorAll('tr.leave-data-row'));
+        const numShowing = document.getElementById('numShowing');
+        const numTotal = document.getElementById('numTotal');
+        const pageBtnContainer = document.getElementById('pageBtnContainer');
+        const btnPrev = document.getElementById('btnPagePrev');
+        const btnNext = document.getElementById('btnPageNext');
+
+        let page = 1;
+        let perPage = parseInt(entriesSelect.value) || 10;
+        let matched = [...rows];
+
+        function refreshTable() {
+            const term = (searchInput.value || '').trim().toLowerCase();
+
+            matched = rows.filter(r => {
+                if (!term) return true;
+                return r.innerText.toLowerCase().includes(term);
+            });
+
+            const total = matched.length;
+            numTotal.textContent = total;
+
+            const totalPages = perPage === -1 ? 1 : Math.max(1, Math.ceil(total / perPage));
+            if (page > totalPages) page = totalPages;
+            if (page < 1) page = 1;
+
+            const start = (page - 1) * (perPage === -1 ? total : perPage);
+            const end = perPage === -1 ? total : Math.min(start + perPage, total);
+
+            rows.forEach(r => r.style.display = 'none');
+
+            for (let i = start; i < end; i++) {
+                if (matched[i]) matched[i].style.display = '';
+            }
+
+            numShowing.textContent = total === 0 ? 0 : (end - start);
+
+            let emptyRow = document.getElementById('searchEmptyRow');
+            if (total === 0 && rows.length > 0) {
+                if (!emptyRow) {
+                    emptyRow = document.createElement('tr');
+                    emptyRow.id = 'searchEmptyRow';
+                    emptyRow.innerHTML = `<td colspan="10" style="text-align:center; padding:28px; color:#94a3b8;">No matching leave records for "${term}"</td>`;
+                    tbody.appendChild(emptyRow);
+                }
+                emptyRow.style.display = '';
+            } else if (emptyRow) {
+                emptyRow.style.display = 'none';
+            }
+
+            updatePagination(totalPages);
+        }
+
+        function updatePagination(totalPages) {
+            pageBtnContainer.innerHTML = '';
+            btnPrev.classList.toggle('disabled', page === 1);
+            btnNext.classList.toggle('disabled', page === totalPages || totalPages === 0);
+
+            for (let p = 1; p <= totalPages; p++) {
+                const b = document.createElement('button');
+                b.className = 'page-nav-btn' + (p === page ? ' active' : '');
+                b.textContent = p;
+                b.onclick = () => { page = p; refreshTable(); };
+                pageBtnContainer.appendChild(b);
+            }
+        }
+
+        window.navigatePage = function(delta) {
+            page += delta;
+            refreshTable();
+        };
+
+        searchInput.addEventListener('input', function() {
+            page = 1;
+            refreshTable();
+        });
+
+        entriesSelect.addEventListener('change', function() {
+            perPage = this.value === 'all' ? -1 : parseInt(this.value);
+            page = 1;
+            refreshTable();
+        });
+
+        refreshTable();
+    });
+</script>
+{% endblock %}

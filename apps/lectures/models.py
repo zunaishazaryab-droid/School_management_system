@@ -53,11 +53,17 @@ class Homework(models.Model):
         on_delete=models.CASCADE,
         related_name='assigned_homeworks'
     )
-    title = models.CharField(max_length=200, help_text="e.g. Exercise 4.2 Questions 1 to 5")
-    description = models.TextField(help_text="Detailed instructions or reference pages")
+    title = models.CharField(max_length=200, help_text="e.g. Science Chapter 2 Review Questions / Daily Diary")
+    description = models.TextField(help_text="Detailed instructions or reference pages", blank=True, default='')
     assigned_date = models.DateField()
     due_date = models.DateField()
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
+    diary_image = models.ImageField(
+        upload_to='homework_diary_images/',
+        blank=True,
+        null=True,
+        help_text="Photo / Picture of written diary, whiteboard, notebook, or textbook page"
+    )
     attachment = models.FileField(upload_to='homework_attachments/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -68,6 +74,22 @@ class Homework(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.class_room.name} ({self.subject.name})"
+
+    @property
+    def diary_photo_url(self):
+        if self.diary_image:
+            try:
+                return self.diary_image.url
+            except Exception:
+                return None
+        if self.attachment:
+            try:
+                name = self.attachment.name.lower()
+                if any(name.endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.webp', '.gif']):
+                    return self.attachment.url
+            except Exception:
+                return None
+        return None
 
 
 class HomeworkSubmission(models.Model):

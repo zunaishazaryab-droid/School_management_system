@@ -128,7 +128,16 @@
                     <span class="badge" style="background: #fef3c7; color: #d97706; font-size: 11px;">Due: {{ hw.due_date|date:"d M" }}</span>
                 </div>
                 <div style="font-size: 13px; font-weight: 600; color: #2563eb; margin-top: 4px;">{{ hw.title }}</div>
+                {% if hw.diary_photo_url %}
+                <div style="margin: 8px 0;">
+                    <a href="{{ hw.diary_photo_url }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #16a34a; background: #dcfce7; padding: 4px 10px; border-radius: 6px; text-decoration: none;">
+                        📸 ڈائری کی تصویر دیکھیں (View Diary Photo)
+                    </a>
+                </div>
+                {% endif %}
+                {% if hw.description %}
                 <p style="font-size: 12.5px; color: #475569; margin-top: 4px; line-height: 1.4;">{{ hw.description }}</p>
+                {% endif %}
             </div>
             {% empty %}
             <div style="text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px;">

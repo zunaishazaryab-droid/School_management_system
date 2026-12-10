@@ -110,9 +110,14 @@ class SalaryPayment(models.Model):
 
 class StaffLeave(models.Model):
     class LeaveType(models.TextChoices):
-        CASUAL = 'CASUAL', 'Casual Leave'
+        CASUAL = 'CASUAL', 'Casual leaves'
         MEDICAL = 'MEDICAL', 'Medical / Sick Leave'
         ANNUAL = 'ANNUAL', 'Annual / Earned Leave'
+        MATERNITY = 'MATERNITY', 'Maternity Leave'
+        PATERNITY = 'PATERNITY', 'Paternity Leave'
+        HAJJ = 'HAJJ', 'Hajj / Umrah Leave'
+        STUDY = 'STUDY', 'Study Leave'
+        DUTY = 'DUTY', 'Duty / Official Leave'
         UNPAID = 'UNPAID', 'Unpaid Leave'
 
     class Status(models.TextChoices):
@@ -124,7 +129,10 @@ class StaffLeave(models.Model):
     leave_type = models.CharField(max_length=20, choices=LeaveType.choices, default=LeaveType.CASUAL)
     start_date = models.DateField()
     end_date = models.DateField()
+    no_of_days = models.PositiveIntegerField(default=1, null=True, blank=True)
     reason = models.TextField()
+    report_back_date = models.DateField(null=True, blank=True)
+    attachment = models.FileField(upload_to='staff_leave_attachments/', null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -138,8 +146,17 @@ class StaffLeave(models.Model):
     class Meta:
         ordering = ['-created_at']
 
+    @property
+    def total_days(self):
+        if self.no_of_days:
+            return self.no_of_days
+        if self.start_date and self.end_date:
+            return (self.end_date - self.start_date).days + 1
+        return 1
+
     def __str__(self):
         return f"{self.teacher.get_full_name()} - {self.get_leave_type_display()} ({self.status})"
+
 
 
 class TeacherPerformance(models.Model):

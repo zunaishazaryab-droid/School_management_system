@@ -1,0 +1,73 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GEN'X VISION SCHOOL SYSTEM 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-18 20:30+0500\n"
+"PO-Revision-Date: 2026-10-18 20:30+0500\n"
+"Last-Translator: System <admin@genxvision.edu.pk>\n"
+"Language-Team: Urdu <ur@li.org>\n"
+"Language: ur\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "English"
+msgstr "انگریزی"
+
+msgid "Urdu"
+msgstr "اردو"
+
+msgid "Dashboard"
+msgstr "ڈیش بورڈ"
+
+msgid "Students"
+msgstr "طلباء"
+
+msgid "Teachers"
+msgstr "اساتذہ"
+
+msgid "Academics"
+msgstr "تعلیمی امور"
+
+msgid "Attendance"
+msgstr "حاضری"
+
+msgid "Examinations"
+msgstr "امتحانات"
+
+msgid "Fees"
+msgstr "فیس"
+
+msgid "Expenses"
+msgstr "اخراجات"
+
+msgid "Communication"
+msgstr "رابطہ و پیغامات"
+
+msgid "Transport"
+msgstr "ٹرانسپورٹ"
+
+msgid "Library"
+msgstr "لائبریری"
+
+msgid "Inventory"
+msgstr "اسٹاک"
+
+msgid "Reports"
+msgstr "رپورٹس"
+
+msgid "Settings"
+msgstr "سیٹنگز"
+
+msgid "Logout"
+msgstr "لاگ آؤٹ"
+
+msgid "Sign In"
+msgstr "سائن ان"
+
+msgid "Notifications"
+msgstr "اطلاعات"
+
+msgid "My Profile"
+msgstr "میرا پروفائل"

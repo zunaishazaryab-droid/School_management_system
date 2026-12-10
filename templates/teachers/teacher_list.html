@@ -1,22 +1,22 @@
 {% extends 'base/base.html' %}
 
-{% block title %}Faculty & Staff Directory | {{ school_settings.school_name }}{% endblock %}
+{% block title %}{% if IS_URDU %}اساتذہ و عملہ کی ڈائرکٹری{% else %}Faculty & Staff Directory{% endif %} | {{ school_settings.school_name }}{% endblock %}
 
 {% block content %}
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
     <div>
-        <h1 class="page-title">Faculty & Staff Directory</h1>
-        <p class="page-subtitle">Manage teaching faculty, administrative and non-teaching staff, payroll, and designations.</p>
+        <h1 class="page-title">{% if IS_URDU %}اساتذہ و عملہ کی ڈائرکٹری{% else %}Faculty & Staff Directory{% endif %}</h1>
+        <p class="page-subtitle">{% if IS_URDU %}تدریسی اساتذہ، انتظامی اور غیر تدریسی عملے، تنخواہوں اور تعلیمی قابلیت کا انتظام۔{% else %}Manage teaching faculty, administrative and non-teaching staff, payroll, and designations.{% endif %}</p>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{% url 'teachers:salary_list' %}" class="btn btn-outline">
-            💰 Payroll & Salaries
+            💰 {% if IS_URDU %}تنخواہیں اور کھاتہ{% else %}Payroll & Salaries{% endif %}
         </a>
         <a href="{% url 'teachers:teacher_add' %}?type=NON_TEACHING" class="btn btn-outline" style="border-color: #cbd5e1;">
-            🏢 + Add Non-Teaching Staff
+            🏢 {% if IS_URDU %}+ غیر تدریسی عملہ شامل کریں{% else %}+ Add Non-Teaching Staff{% endif %}
         </a>
         <a href="{% url 'teachers:teacher_add' %}?type=TEACHING" class="btn btn-primary">
-            👩‍🏫 + Add Teaching Faculty
+            👩‍🏫 {% if IS_URDU %}+ تدریسی استاد شامل کریں{% else %}+ Add Teaching Faculty{% endif %}
         </a>
     </div>
 </div>
@@ -25,15 +25,15 @@
 <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; flex-wrap: wrap;">
     <a href="{% url 'teachers:teacher_list' %}" 
        class="btn btn-sm {% if not selected_staff_type %}btn-primary{% else %}btn-outline{% endif %}" style="font-size: 13px; font-weight: 600;">
-        👥 All Staff Members ({{ total_count }})
+        👥 {% if IS_URDU %}تمام عملہ{% else %}All Staff Members{% endif %} ({{ total_count }})
     </a>
     <a href="{% url 'teachers:teacher_list' %}?staff_type=TEACHING" 
        class="btn btn-sm {% if selected_staff_type == 'TEACHING' %}btn-primary{% else %}btn-outline{% endif %}" style="font-size: 13px; font-weight: 600;">
-        👩‍🏫 Teaching Faculty ({{ teaching_count }})
+        👩‍🏫 {% if IS_URDU %}تدریسی اساتذہ{% else %}Teaching Faculty{% endif %} ({{ teaching_count }})
     </a>
     <a href="{% url 'teachers:teacher_list' %}?staff_type=NON_TEACHING" 
        class="btn btn-sm {% if selected_staff_type == 'NON_TEACHING' %}btn-primary{% else %}btn-outline{% endif %}" style="font-size: 13px; font-weight: 600;">
-        🏢 Non-Teaching Staff ({{ non_teaching_count }})
+        🏢 {% if IS_URDU %}غیر تدریسی عملہ{% else %}Non-Teaching Staff{% endif %} ({{ non_teaching_count }})
     </a>
 </div>
 
@@ -45,18 +45,18 @@
             <input type="hidden" name="staff_type" value="{{ selected_staff_type }}">
             {% endif %}
             <div style="flex: 1; min-width: 240px;">
-                <input type="text" name="search" class="form-control" placeholder="Search by name, designation, emp ID, phone..." value="{{ search_query }}">
+                <input type="text" name="search" class="form-control" placeholder="{% if IS_URDU %}نام، عہدہ، ملازم آئی ڈی، فون سے تلاش کریں...{% else %}Search by name, designation, emp ID, phone...{% endif %}" value="{{ search_query }}">
             </div>
             <div style="min-width: 150px;">
                 <select name="status" class="form-control" onchange="this.form.submit()">
-                    <option value="">All Statuses</option>
-                    <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>Active</option>
-                    <option value="ON_LEAVE" {% if selected_status == 'ON_LEAVE' %}selected{% endif %}>On Leave</option>
-                    <option value="RESIGNED" {% if selected_status == 'RESIGNED' %}selected{% endif %}>Resigned</option>
+                    <option value="">{% if IS_URDU %}تمام کیفیات{% else %}All Statuses{% endif %}</option>
+                    <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>{% if IS_URDU %}فعال{% else %}Active{% endif %}</option>
+                    <option value="ON_LEAVE" {% if selected_status == 'ON_LEAVE' %}selected{% endif %}>{% if IS_URDU %}رخصت پر{% else %}On Leave{% endif %}</option>
+                    <option value="RESIGNED" {% if selected_status == 'RESIGNED' %}selected{% endif %}>{% if IS_URDU %}مستعفی{% else %}Resigned{% endif %}</option>
                 </select>
             </div>
-            <button type="submit" class="btn btn-outline btn-sm">Filter</button>
-            <a href="{% url 'teachers:teacher_list' %}{% if selected_staff_type %}?staff_type={{ selected_staff_type }}{% endif %}" class="btn btn-outline btn-sm" style="color: var(--text-muted);">Reset</a>
+            <button type="submit" class="btn btn-outline btn-sm">{% if IS_URDU %}فلٹر کریں{% else %}Filter{% endif %}</button>
+            <a href="{% url 'teachers:teacher_list' %}{% if selected_staff_type %}?staff_type={{ selected_staff_type }}{% endif %}" class="btn btn-outline btn-sm" style="color: var(--text-muted);">{% if IS_URDU %}ری سیٹ{% else %}Reset{% endif %}</a>
         </form>
     </div>
 </div>
@@ -64,17 +64,17 @@
 <!-- Teachers Table -->
 <div class="card">
     <div class="card-body" style="padding: 0; overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px;">
+        <table style="width: 100%; border-collapse: collapse; {% if IS_URDU %}text-align: right;{% else %}text-align: left;{% endif %} font-size: 13.5px;">
             <thead>
                 <tr style="border-bottom: 1px solid var(--card-border); background: #f8fafc; color: var(--text-muted);">
-                    <th style="padding: 12px 18px;">Staff Member</th>
-                    <th style="padding: 12px 18px;">Category</th>
-                    <th style="padding: 12px 18px;">Emp ID</th>
-                    <th style="padding: 12px 18px;">Designation & Dept</th>
-                    <th style="padding: 12px 18px;">WhatsApp / Phone</th>
-                    <th style="padding: 12px 18px;">Basic Salary</th>
-                    <th style="padding: 12px 18px;">Status</th>
-                    <th style="padding: 12px 18px; text-align: right;">Action</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}عملے کا رکن{% else %}Staff Member{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}قسم{% else %}Category{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}ملازم آئی ڈی{% else %}Emp ID{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}عہدہ اور شعبہ{% else %}Designation & Dept{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}واٹس ایپ / فون{% else %}WhatsApp / Phone{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}بنیادی تنخواہ{% else %}Basic Salary{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}اسٹیٹس{% else %}Status{% endif %}</th>
+                    <th style="padding: 12px 18px; {% if IS_URDU %}text-align: left;{% else %}text-align: right;{% endif %}">{% if IS_URDU %}کارروائی{% else %}Action{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -97,9 +97,9 @@
                     </td>
                     <td style="padding: 12px 18px;">
                         {% if t.staff_type == 'NON_TEACHING' %}
-                        <span class="role-badge" style="background: #f1f5f9; color: #475569; font-weight: 600; border: 1px solid #cbd5e1;">🏢 Non-Teaching</span>
+                        <span class="role-badge" style="background: #f1f5f9; color: #475569; font-weight: 600; border: 1px solid #cbd5e1;">🏢 {% if IS_URDU %}غیر تدریسی{% else %}Non-Teaching{% endif %}</span>
                         {% else %}
-                        <span class="role-badge" style="background: var(--primary-light); color: var(--primary); font-weight: 600;">👩‍🏫 Teaching</span>
+                        <span class="role-badge" style="background: var(--primary-light); color: var(--primary); font-weight: 600;">👩‍🏫 {% if IS_URDU %}تدریسی{% else %}Teaching{% endif %}</span>
                         {% endif %}
                     </td>
                     <td style="padding: 12px 18px; font-weight: 700; color: var(--primary);">
@@ -117,21 +117,25 @@
                     </td>
                     <td style="padding: 12px 18px;">
                         {% if t.status == 'ACTIVE' %}
-                        <span class="role-badge" style="background: var(--success-light); color: var(--success);">Active</span>
+                        <span class="role-badge" style="background: var(--success-light); color: var(--success);">{% if IS_URDU %}فعال{% else %}Active{% endif %}</span>
+                        {% elif t.status == 'ON_LEAVE' %}
+                        <span class="role-badge" style="background: var(--warning-light); color: var(--warning);">{% if IS_URDU %}رخصت پر{% else %}On Leave{% endif %}</span>
+                        {% elif t.status == 'RESIGNED' %}
+                        <span class="role-badge" style="background: #fef2f2; color: #dc2626;">{% if IS_URDU %}مستعفی{% else %}Resigned{% endif %}</span>
                         {% else %}
                         <span class="role-badge" style="background: var(--warning-light); color: var(--warning);">{{ t.status }}</span>
                         {% endif %}
                     </td>
-                    <td style="padding: 12px 18px; text-align: right;">
+                    <td style="padding: 12px 18px; {% if IS_URDU %}text-align: left;{% else %}text-align: right;{% endif %}">
                         <a href="{% url 'teachers:teacher_detail' t.id %}" class="btn btn-outline btn-sm">
-                            View Profile ➔
+                            {% if IS_URDU %}پروفائل دیکھیں ➔{% else %}View Profile ➔{% endif %}
                         </a>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
                     <td colspan="8" style="text-align: center; padding: 36px; color: var(--text-muted);">
-                        No staff members found matching your filter criteria.
+                        {% if IS_URDU %}آپ کے فلٹر کے مطابق کوئی عملہ نہیں ملا۔{% else %}No staff members found matching your filter criteria.{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

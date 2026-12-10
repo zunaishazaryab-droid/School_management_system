@@ -1,0 +1,316 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{% if is_manager %}Manage Leave Applications{% else %}My Leave Applications{% endif %} | {{ school_settings.school_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ─── System Brand Theme: Navy / Royal Blue ─── */
+    .apps-page-wrapper { padding: 6px 0 30px; }
+
+    /* Clean Minimal Header */
+    .apps-minimal-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .apps-minimal-header h1 {
+        font-size: 22px; font-weight: 700; color: #0f172a;
+        margin: 0; display: flex; align-items: center; gap: 8px;
+    }
+    .apps-minimal-header p { color: #64748b; font-size: 13.5px; margin: 2px 0 0; }
+
+    /* Quick Nav Buttons — System Royal Blue */
+    .quick-nav { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .btn-nav {
+        border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600;
+        text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        transition: all 0.2s; border: none; cursor: pointer;
+        background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+        color: #fff; box-shadow: 0 3px 10px rgba(37,99,235,0.2);
+    }
+    .btn-nav:hover { transform: translateY(-1px); color: #fff; box-shadow: 0 5px 16px rgba(37,99,235,0.3); }
+    .btn-nav.balance { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); box-shadow: 0 3px 10px rgba(13,148,136,0.2); }
+    .btn-nav.balance:hover { box-shadow: 0 5px 16px rgba(13,148,136,0.3); }
+    .btn-nav.new-req { background: linear-gradient(135deg, #1e3a5f 0%, #4f46e5 100%); box-shadow: 0 3px 10px rgba(79,70,229,0.2); }
+    .btn-nav.new-req:hover { box-shadow: 0 5px 16px rgba(79,70,229,0.3); }
+
+    /* Status Tabs */
+    .status-tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+    .status-tab {
+        padding: 7px 18px; border-radius: 30px; font-size: 13px; font-weight: 600;
+        text-decoration: none; border: 2px solid transparent; transition: all 0.2s;
+    }
+    .status-tab.pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .status-tab.pending.active, .status-tab.pending:hover { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+    .status-tab.approved { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .status-tab.approved.active, .status-tab.approved:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .status-tab.rejected { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .status-tab.rejected.active, .status-tab.rejected:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .status-tab.all { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .status-tab.all.active, .status-tab.all:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    /* Pending Banner */
+    .pending-banner {
+        background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+        padding: 12px 18px; margin-bottom: 18px; display: flex;
+        align-items: center; gap: 10px; font-size: 13.5px; color: #92400e; font-weight: 600;
+    }
+
+    /* Main Card */
+    .apps-card-box {
+        background: #ffffff; border-radius: 12px;
+        border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+        overflow: hidden;
+    }
+
+    /* Table — System Navy/Blue Header */
+    .apps-table { width: 100%; border-collapse: collapse; font-size: 13px; color: #1e293b; background: #ffffff; }
+    .apps-table thead th {
+        background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+        color: #fff; font-weight: 600; padding: 12px 16px;
+        font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase;
+        border: 1px solid rgba(255,255,255,0.10); vertical-align: middle;
+    }
+    .apps-table tbody td {
+        padding: 12px 16px; border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle; font-size: 13px;
+    }
+    .apps-table tbody tr:last-child td { border-bottom: none; }
+    .apps-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .apps-table tbody tr:hover { background: #eff6ff !important; }
+
+    /* Days Pill */
+    .days-pill {
+        display: inline-block; padding: 3px 10px; border-radius: 6px;
+        font-weight: 700; font-size: 13px; color: #1d4ed8;
+        background: #eff6ff; border: 1px solid #bfdbfe;
+    }
+
+    /* Status Badges */
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .status-pending  { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .status-approved { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .status-rejected { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    /* Action Buttons */
+    .action-btns-row { display: flex; gap: 6px; }
+    .btn-approve {
+        background: #16a34a; color: #fff; border: none; border-radius: 7px;
+        padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+        transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-approve:hover { background: #15803d; transform: scale(1.03); }
+    .btn-reject {
+        background: #dc2626; color: #fff; border: none; border-radius: 7px;
+        padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+        transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-reject:hover { background: #b91c1c; transform: scale(1.03); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+    .overflow-x-auto { overflow-x: auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="apps-page-wrapper">
+
+    <!-- Minimal Clean Header -->
+    <div class="apps-minimal-header">
+        <div>
+            <h1>⚙️ {% if is_manager %}Manage Leave Applications{% else %}My Leave Applications{% endif %}</h1>
+            <p>
+                {% if is_director %}
+                    View all staff &amp; teacher leaves (read-only). You approve/reject Principal leave requests only.
+                {% elif is_principal %}
+                    Review, approve or reject teacher &amp; staff leave requests. (Your own leave requests are approved by the Director.)
+                {% else %}
+                    Track the status of your submitted leave applications.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for msg in messages %}
+        <div style="margin-bottom: 14px; padding: 11px 16px; border-radius: 8px; font-size: 13.5px;
+            background: {% if 'error' in msg.tags %}#fee2e2{% elif 'warning' in msg.tags %}#fef3c7{% else %}#dcfce7{% endif %};
+            color: {% if 'error' in msg.tags %}#b91c1c{% elif 'warning' in msg.tags %}#92400e{% else %}#15803d{% endif %};
+            border: 1px solid {% if 'error' in msg.tags %}#fca5a5{% elif 'warning' in msg.tags %}#fde68a{% else %}#86efac{% endif %};">
+            {{ msg }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if pending_count > 0 %}
+    <div class="pending-banner">
+        ⚠️ <span>
+            {% if is_director %}
+                {{ pending_count }} Principal leave application{{ pending_count|pluralize }} pending your approval
+            {% else %}
+                {{ pending_count }} teacher/staff leave application{{ pending_count|pluralize }} pending your review
+            {% endif %}
+        </span>
+    </div>
+    {% endif %}
+    {% if is_director and staff_pending_count > 0 %}
+    <div class="pending-banner" style="background: #eff6ff; border-color: #bfdbfe; color: #1e40af;">
+        👁 <span>{{ staff_pending_count }} teacher/staff leave application{{ staff_pending_count|pluralize }} pending Principal approval (view-only for Director)</span>
+    </div>
+    {% endif %}
+
+    <!-- Quick Nav — Navy/Blue system buttons -->
+    <div class="quick-nav">
+        <a href="{% url 'teachers:leave_list' %}" class="btn-nav">📋 All Leave Records</a>
+        <a href="{% url 'teachers:leave_balance' %}" class="btn-nav balance">📊 Leave Balance</a>
+        <a href="{% url 'teachers:leave_initiate' %}" class="btn-nav new-req">✏️ New Request</a>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="status-tabs">
+        <a href="?status=PENDING"  class="status-tab pending  {% if status_filter == 'PENDING' %}active{% endif %}">⏳ Pending</a>
+        <a href="?status=APPROVED" class="status-tab approved {% if status_filter == 'APPROVED' %}active{% endif %}">✅ Approved</a>
+        <a href="?status=REJECTED" class="status-tab rejected {% if status_filter == 'REJECTED' %}active{% endif %}">❌ Rejected</a>
+        <a href="?status="         class="status-tab all     {% if not status_filter %}active{% endif %}">📋 All</a>
+    </div>
+
+    {% if leaves %}
+    <div class="apps-card-box">
+        <div class="overflow-x-auto">
+        <table class="apps-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Staff Member</th>
+                    {% if is_manager %}<th>Role</th>{% endif %}
+                    <th>Leave Type</th>
+                    <th>Period</th>
+                    <th>Days</th>
+                    <th>Reason</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    {% if is_manager %}<th>Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in leaves %}
+                <tr>
+                    <td style="color: #94a3b8; font-size: 12px;">{{ forloop.counter }}</td>
+                    <td>
+                        <div style="font-weight: 700; color: #0f172a;">{{ leave.teacher.get_full_name }}</div>
+                        <div style="font-size: 11.5px; color: #64748b;">{{ leave.teacher.employee_id }} · {{ leave.teacher.get_designation_display }}</div>
+                    </td>
+                    {% if is_manager %}
+                    <td>
+                        {% with r=leave.teacher.user.role %}
+                        {% if r == 'PRINCIPAL' %}
+                            <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd;">Principal</span>
+                        {% elif r == 'COORDINATOR' %}
+                            <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;">Coordinator</span>
+                        {% elif r == 'TEACHER' %}
+                            <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;background:#dcfce7;color:#15803d;border:1px solid #86efac;">Teacher</span>
+                        {% else %}
+                            <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">{{ leave.teacher.user.get_role_display }}</span>
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+                    {% endif %}
+                    <td style="font-weight: 500;">{{ leave.get_leave_type_display }}</td>
+                    <td style="white-space: nowrap; color: #334155;">
+                        {{ leave.start_date|date:"d M" }} → {{ leave.end_date|date:"d M, Y" }}
+                    </td>
+                    <td class="days-cell"
+                        data-start="{{ leave.start_date|date:'Y-m-d' }}"
+                        data-end="{{ leave.end_date|date:'Y-m-d' }}">
+                        <span class="days-pill">{{ leave.total_days }}</span>
+                    </td>
+                    <td style="max-width: 220px; font-size: 12.5px;">
+                        <span title="{{ leave.reason }}">{{ leave.reason|truncatechars:55 }}</span>
+                        {% if leave.report_back_date %}
+                        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
+                            🔄 Report: {{ leave.report_back_date|date:"d M, Y" }}
+                        </div>
+                        {% endif %}
+                        {% if leave.attachment %}
+                        <div style="margin-top: 3px;">
+                            <a href="{{ leave.attachment.url }}" target="_blank"
+                               style="font-size: 11px; color: #2563eb; text-decoration: underline; display: inline-flex; align-items: center; gap: 3px;">
+                                📎 Attachment
+                            </a>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td style="color: #64748b; font-size: 12.5px; white-space: nowrap;">{{ leave.created_at|date:"d M, Y" }}</td>
+                    <td>
+                        {% if leave.status == 'PENDING' %}
+                            <span class="status-badge status-pending">⏳ Pending</span>
+                        {% elif leave.status == 'APPROVED' %}
+                            <span class="status-badge status-approved">✅ Approved</span>
+                            {% if leave.approved_by %}<div style="font-size: 11px; color: #64748b; margin-top: 3px;">by {{ leave.approved_by.get_full_name|default:leave.approved_by.username }}</div>{% endif %}
+                        {% else %}
+                            <span class="status-badge status-rejected">❌ Rejected</span>
+                            {% if leave.approved_by %}<div style="font-size: 11px; color: #64748b; margin-top: 3px;">by {{ leave.approved_by.get_full_name|default:leave.approved_by.username }}</div>{% endif %}
+                        {% endif %}
+                    </td>
+                    {% if is_manager %}
+                    <td>
+                        {% if leave.can_act %}
+                        <div class="action-btns-row">
+                            <form method="post" action="{% url 'teachers:leave_action' leave.pk %}" style="display:inline-block; margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="APPROVE">
+                                <button type="submit" class="btn-approve" id="approve-btn-{{ leave.pk }}" title="Approve this application">
+                                    ✅ Approve
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'teachers:leave_action' leave.pk %}" style="display:inline-block; margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="REJECT">
+                                <button type="submit" class="btn-reject" id="reject-btn-{{ leave.pk }}" title="Reject this application">
+                                    ❌ Reject
+                                </button>
+                            </form>
+                        </div>
+                        {% elif leave.status == 'PENDING' %}
+                            {% if is_director %}
+                            <span style="color:#64748b;font-size:12px;font-style:italic;">👁 View only (Principal Approves)</span>
+                            {% elif leave.teacher.user.role == 'PRINCIPAL' %}
+                            <span style="color:#6d28d9;font-size:12px;font-style:italic;">👁 Awaiting Director</span>
+                            {% else %}
+                            <span style="color:#94a3b8;font-size:12px;font-style:italic;">👁 View only</span>
+                            {% endif %}
+                        {% else %}
+                        <span style="color: #94a3b8; font-size: 12px; font-style: italic;">—</span>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div style="font-size: 56px; margin-bottom: 12px;">🎉</div>
+        <div style="font-size: 17px; font-weight: 600; color: #475569;">No applications to show</div>
+        <div style="margin-top: 6px; font-size: 13px;">No leave applications match the selected status.</div>
+    </div>
+    {% endif %}
+
+</div>
+
+
+<script>
+    // Day count pills
+    document.querySelectorAll('.days-cell').forEach(function(cell) {
+        var start = new Date(cell.dataset.start);
+        var end   = new Date(cell.dataset.end);
+        if (!isNaN(start) && !isNaN(end)) {
+            var days = Math.round((end - start) / (1000*60*60*24)) + 1;
+            var pill = cell.querySelector('.days-pill');
+            if (pill) pill.textContent = days + 'd';
+        }
+    });
+</script>
+{% endblock %}

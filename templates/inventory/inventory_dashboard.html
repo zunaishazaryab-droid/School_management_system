@@ -1,42 +1,46 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
-{% block title %}School Inventory & Stock | {{ school_settings.school_name }}{% endblock %}
+{% block title %}
+{% if IS_URDU %}اسکول انوینٹری اور اسٹاک | {{ school_settings.school_name }}{% else %}School Inventory & Stock | {{ school_settings.school_name }}{% endif %}
+{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
     <div>
         <h1 class="page-title" style="font-size: 24px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">
-            📦 School Inventory & Stock
+            📦 {% if IS_URDU %}اسکول انوینٹری اور اسٹاک مینجمنٹ{% else %}School Inventory & Stock{% endif %}
         </h1>
         <p class="page-subtitle" style="color: #64748b; font-size: 14px; margin: 0;">
-            Track stationery, school supplies, lab materials, and stock in/out records.
+            {% if IS_URDU %}اسٹیشنری، اسکول سامان، لیبارٹری اشیاء اور اسٹاک آمد و اخراج کا ریکارڈ رکھیں۔{% else %}Track stationery, school supplies, lab materials, and stock in/out records.{% endif %}
         </p>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{% url 'inventory:item_create' %}" class="btn btn-outline" style="border-color: #cbd5e1; font-weight: 600;">
-            ➕ Add New Item
+            ➕ {% if IS_URDU %}نئی چیز شامل کریں{% else %}Add New Item{% endif %}
         </a>
         <a href="{% url 'inventory:transaction_create' %}?type=IN" class="btn btn-primary" style="background: #16a34a; border-color: #16a34a; font-weight: 600;">
-            📥 Add Stock (Stock In)
+            📥 {% if IS_URDU %}اسٹاک شامل کریں (آمد){% else %}Add Stock (Stock In){% endif %}
         </a>
         <a href="{% url 'inventory:transaction_create' %}?type=OUT" class="btn btn-primary" style="background: #2563eb; border-color: #2563eb; font-weight: 600;">
-            📤 Issue Stock (Stock Out)
+            📤 {% if IS_URDU %}اسٹاک جاری کریں (اخراج){% else %}Issue Stock (Stock Out){% endif %}
         </a>
     </div>
 </div>
 
-<!-- 3 Clear Summary Cards -->
+<!-- 4 Clear Summary Cards -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
     <div class="card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
         <div style="width: 50px; height: 50px; border-radius: 12px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 24px;">
             📦
         </div>
         <div>
-            <div style="font-size: 13px; font-weight: 600; color: #64748b;">Total School Items</div>
+            <div style="font-size: 13px; font-weight: 600; color: #64748b;">
+                {% if IS_URDU %}کل رجسٹرڈ اشیاء{% else %}Total School Items{% endif %}
+            </div>
             <div style="font-size: 24px; font-weight: 800; color: #0f172a; margin-top: 2px;">
-                {{ total_items }} <span style="font-size: 13px; font-weight: 500; color: #94a3b8;">Items</span>
+                {{ total_items }} <span style="font-size: 13px; font-weight: 500; color: #94a3b8;">{% if IS_URDU %}اشیاء{% else %}Items{% endif %}</span>
             </div>
         </div>
     </div>
@@ -46,9 +50,11 @@
             ✅
         </div>
         <div>
-            <div style="font-size: 13px; font-weight: 600; color: #64748b;">Available in Stock</div>
+            <div style="font-size: 13px; font-weight: 600; color: #64748b;">
+                {% if IS_URDU %}اسٹاک میں دستیاب{% else %}Available in Stock{% endif %}
+            </div>
             <div style="font-size: 24px; font-weight: 800; color: #166534; margin-top: 2px;">
-                {{ in_stock_count }} <span style="font-size: 13px; font-weight: 500; color: #94a3b8;">Sufficient</span>
+                {{ in_stock_count }} <span style="font-size: 13px; font-weight: 500; color: #94a3b8;">{% if IS_URDU %}وافر مقدار{% else %}Sufficient{% endif %}</span>
             </div>
         </div>
     </div>
@@ -58,9 +64,11 @@
             ⚠️
         </div>
         <div>
-            <div style="font-size: 13px; font-weight: 600; color: #64748b;">Low Stock Alert</div>
+            <div style="font-size: 13px; font-weight: 600; color: #64748b;">
+                {% if IS_URDU %}کم اسٹاک الرٹ{% else %}Low Stock Alert{% endif %}
+            </div>
             <div style="font-size: 24px; font-weight: 800; color: #dc2626; margin-top: 2px;">
-                {{ low_stock_count }} <span style="font-size: 13px; font-weight: 500; color: #94a3b8;">Need Reorder</span>
+                {{ low_stock_count }} <span style="font-size: 13px; font-weight: 500; color: #94a3b8;">{% if IS_URDU %}دوبارہ آرڈر درکار{% else %}Need Reorder{% endif %}</span>
             </div>
         </div>
     </div>
@@ -70,9 +78,11 @@
             💰
         </div>
         <div>
-            <div style="font-size: 13px; font-weight: 600; color: #64748b;">Asset Valuation</div>
+            <div style="font-size: 13px; font-weight: 600; color: #64748b;">
+                {% if IS_URDU %}کل مالیاتی مالیت{% else %}Asset Valuation{% endif %}
+            </div>
             <div style="font-size: 24px; font-weight: 800; color: #7c3aed; margin-top: 2px;">
-                Rs. {{ total_valuation|default:"0"|floatformat:2 }}
+                {% if IS_URDU %}{{ total_valuation|default:"0"|floatformat:0 }} روپے{% else %}Rs. {{ total_valuation|default:"0"|floatformat:0 }}{% endif %}
             </div>
         </div>
     </div>
@@ -83,29 +93,29 @@
     <div style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
             <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0;">
-                📋 Current Stock Items
+                📋 {% if IS_URDU %}موجودہ اسٹاک اشیاء{% else %}Current Stock Items{% endif %}
             </h3>
             <p style="font-size: 12.5px; color: #64748b; margin: 2px 0 0 0;">
-                All school supplies, stationery, and laboratory items currently in stock.
+                {% if IS_URDU %}اسکول کا سامان، اسٹیشنری اور لیب مواد جو اس وقت اسٹاک میں موجود ہے۔{% else %}All school supplies, stationery, and laboratory items currently in stock.{% endif %}
             </p>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
             <a href="{% url 'inventory:item_list' %}" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 12.5px;">
-                View Full Item Catalog ➔
+                {% if IS_URDU %}مکمل کیٹلاگ دیکھیں ←{% else %}View Full Item Catalog ➔{% endif %}
             </a>
         </div>
     </div>
 
     <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px;">
+        <table style="width: 100%; border-collapse: collapse; text-align: {% if IS_URDU %}right{% else %}left{% endif %}; font-size: 13.5px;">
             <thead>
                 <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
                     <th style="padding: 12px 18px; width: 45px;">#</th>
-                    <th style="padding: 12px 18px;">Item Name</th>
-                    <th style="padding: 12px 18px;">Category</th>
-                    <th style="padding: 12px 18px;">Available Quantity</th>
-                    <th style="padding: 12px 18px;">Status</th>
-                    <th style="padding: 12px 18px; text-align: right;">Quick Actions</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}چیز کا نام{% else %}Item Name{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}زمرہ{% else %}Category{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}دستیاب مقدار{% else %}Available Quantity{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}صورتحال{% else %}Status{% endif %}</th>
+                    <th style="padding: 12px 18px; text-align: center;">{% if IS_URDU %}فوری اقدامات{% else %}Quick Actions{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -119,12 +129,12 @@
                             {{ item.name }}
                         </div>
                         <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
-                            📍 {{ item.location|default:"School Main Store" }}
+                            📍 {{ item.location|default:"اسکول مین اسٹور" }}
                         </div>
                     </td>
                     <td style="padding: 14px 18px;">
                         <span style="display: inline-block; padding: 3px 10px; background: #f1f5f9; color: #475569; border-radius: 6px; font-size: 12px; font-weight: 600;">
-                            {{ item.category.name|default:"General Supplies" }}
+                            {{ item.category.name|default:"عمومی سامان" }}
                         </span>
                     </td>
                     <td style="padding: 14px 18px;">
@@ -135,21 +145,21 @@
                     <td style="padding: 14px 18px;">
                         {% if item.is_low_stock %}
                             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #fee2e2; color: #991b1b; border-radius: 20px; font-size: 11.5px; font-weight: 700; border: 1px solid #fecaca;">
-                                ⚠️ Low Stock
+                                ⚠️ {% if IS_URDU %}کم اسٹاک{% else %}Low Stock{% endif %}
                             </span>
                         {% else %}
                             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #f0fdf4; color: #166534; border-radius: 20px; font-size: 11.5px; font-weight: 700; border: 1px solid #bbf7d0;">
-                                ✅ In Stock
+                                ✅ {% if IS_URDU %}دستیاب{% else %}In Stock{% endif %}
                             </span>
                         {% endif %}
                     </td>
-                    <td style="padding: 14px 18px; text-align: right;">
+                    <td style="padding: 14px 18px; text-align: center;">
                         <div style="display: inline-flex; gap: 6px;">
                             <a href="{% url 'inventory:transaction_create' %}?item={{ item.id }}&type=IN" class="btn btn-outline btn-sm" title="Add Stock" style="padding: 4px 10px; font-size: 12px; color: #16a34a; border-color: #86efac;">
-                                + Add
+                                + {% if IS_URDU %}شامل{% else %}Add{% endif %}
                             </a>
                             <a href="{% url 'inventory:transaction_create' %}?item={{ item.id }}&type=OUT" class="btn btn-outline btn-sm" title="Issue Stock" style="padding: 4px 10px; font-size: 12px; color: #2563eb; border-color: #bfdbfe;">
-                                Issue
+                                {% if IS_URDU %}جاری{% else %}Issue{% endif %}
                             </a>
                             <a href="{% url 'inventory:item_edit' item.id %}" class="btn btn-outline btn-sm" title="Edit Item" style="padding: 4px 8px; font-size: 12px;">
                                 ✏️
@@ -160,7 +170,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="6" style="text-align: center; padding: 36px; color: #94a3b8;">
-                        No inventory items registered yet.
+                        {% if IS_URDU %}ابھی تک کوئی انوینٹری آئٹم رجسٹر نہیں کی گئی۔{% else %}No inventory items registered yet.{% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -174,28 +184,28 @@
     <div style="padding: 16px 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
             <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0;">
-                🔄 Recent Stock Activity
+                🔄 {% if IS_URDU %}حالیہ اسٹاک سرگرمیاں{% else %}Recent Stock Activity{% endif %}
             </h3>
             <p style="font-size: 12.5px; color: #64748b; margin: 2px 0 0 0;">
-                Latest record of items received or issued to school departments.
+                {% if IS_URDU %}اسکول کے شعبہ جات کو موصولہ یا جاری کردہ سامان کا تازہ ترین ریکارڈ۔{% else %}Latest record of items received or issued to school departments.{% endif %}
             </p>
         </div>
         <div>
             <a href="{% url 'inventory:transaction_list' %}" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 12.5px;">
-                Complete Transaction Ledger ➔
+                {% if IS_URDU %}مکمل ٹرانزیکشن لیجر ←{% else %}Complete Transaction Ledger ➔{% endif %}
             </a>
         </div>
     </div>
 
     <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+        <table style="width: 100%; border-collapse: collapse; text-align: {% if IS_URDU %}right{% else %}left{% endif %}; font-size: 13px;">
             <thead>
                 <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
-                    <th style="padding: 12px 18px;">Date</th>
-                    <th style="padding: 12px 18px;">Item Name</th>
-                    <th style="padding: 12px 18px;">Action</th>
-                    <th style="padding: 12px 18px;">Quantity</th>
-                    <th style="padding: 12px 18px;">Details / Given To</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}تاریخ{% else %}Date{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}چیز کا نام{% else %}Item Name{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}کارروائی{% else %}Action{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}مقدار{% else %}Quantity{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}تفصیلات / وصول کنندہ{% else %}Details / Given To{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -210,11 +220,11 @@
                     <td style="padding: 12px 18px;">
                         {% if tx.transaction_type == 'IN' %}
                             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: #f0fdf4; color: #166534; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
-                                📥 Stock IN (Received)
+                                📥 {% if IS_URDU %}اسٹاک آمد (موصولہ){% else %}Stock IN (Received){% endif %}
                             </span>
                         {% else %}
                             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: #eff6ff; color: #1d4ed8; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
-                                📤 Stock OUT (Issued)
+                                📤 {% if IS_URDU %}اسٹاک اخراج (جاری کردہ){% else %}Stock OUT (Issued){% endif %}
                             </span>
                         {% endif %}
                     </td>
@@ -231,21 +241,21 @@
                     </td>
                     <td style="padding: 12px 18px; color: #475569;">
                         {% if tx.transaction_type == 'IN' %}
-                            From: <strong>{{ tx.supplier.name|default:"Main Store Supplier" }}</strong>
+                            {% if IS_URDU %}منجانب:{% else %}From:{% endif %} <strong>{{ tx.supplier.name|default:"مین اسٹور سپلائر" }}</strong>
                         {% else %}
-                            To: <strong>{{ tx.issued_to|default:"School Staff / Campus" }}</strong>
+                            {% if IS_URDU %}برائے:{% else %}To:{% endif %} <strong>{{ tx.issued_to|default:"اسکول اسٹاف / کیمپس" }}</strong>
                         {% endif %}
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
                     <td colspan="5" style="text-align: center; padding: 24px; color: #94a3b8;">
-                        No recent stock activities recorded.
+                        {% if IS_URDU %}حال ہی میں کوئی اسٹاک سرگرمی ریکارڈ نہیں ہوئی۔{% else %}No recent stock activities recorded.{% endif %}
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
-</div>
+    </div>
 </div>
 {% endblock %}

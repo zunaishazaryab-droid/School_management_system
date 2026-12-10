@@ -4,7 +4,7 @@ from django.db import models
 
 class User(AbstractUser):
     class Role(models.TextChoices):
-        ADMIN = 'ADMIN', 'Owner / Admin'
+        ADMIN = 'ADMIN', 'Director'
         PRINCIPAL = 'PRINCIPAL', 'Principal'
         COORDINATOR = 'COORDINATOR', 'Coordinator'
         TEACHER = 'TEACHER', 'Teacher'
@@ -47,6 +47,20 @@ class User(AbstractUser):
     @property
     def is_parent(self):
         return self.role == self.Role.PARENT
+
+    @property
+    def get_role_display_ur(self):
+        role_map = {
+            'ADMIN': 'ڈائریکٹر',
+            'PRINCIPAL': 'پرنسپل',
+            'COORDINATOR': 'کوآرڈینیٹر',
+            'TEACHER': 'استاد / استانی',
+            'STUDENT': 'طالب علم',
+            'PARENT': 'والدین / سرپرست',
+            'ACCOUNTANT': 'اکاؤنٹنٹ',
+            'STAFF': 'اسٹاف ممبر',
+        }
+        return role_map.get(self.role, self.get_role_display())
 
     def __str__(self):
         return f"{self.get_full_name() or self.username} ({self.get_role_display()})"

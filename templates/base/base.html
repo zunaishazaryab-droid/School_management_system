@@ -1,16 +1,135 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ CURRENT_LANGUAGE|default:'en' }}" dir="{{ DIR|default:'ltr' }}" class="notranslate" translate="no">
 <head>
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} | {{ school_settings.school_name }}</title>
-    <!-- Google Fonts -->
+    <!-- Google Fonts (Inter + Urdu Typography) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom ERP CSS -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4.0">
+    <style>
+        /* Collapsible Accordion Navigation in Sidebar */
+        .nav-group {
+            margin-bottom: 3px;
+            width: 100%;
+        }
+        .nav-group-header {
+            width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 9px 12px !important;
+            color: #cbd5e1 !important;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            border-radius: 8px !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            font-family: inherit !important;
+            cursor: pointer !important;
+            text-align: left !important;
+            transition: all 0.2s ease !important;
+            box-sizing: border-box !important;
+            margin-bottom: 2px !important;
+            user-select: none !important;
+        }
+        .nav-group-header:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #ffffff !important;
+        }
+        .nav-group.active-group > .nav-group-header,
+        .nav-group.open > .nav-group-header {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        .nav-group.active-group > .nav-group-header {
+            border-left: 3px solid #2563eb !important;
+            background: rgba(37, 99, 235, 0.16) !important;
+        }
+        .nav-group-title-wrap {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            flex: 1 !important;
+            text-align: left !important;
+        }
+        .nav-chevron {
+            font-size: 11px !important;
+            transition: transform 0.25s ease !important;
+            opacity: 0.75 !important;
+            display: inline-block !important;
+            color: #94a3b8 !important;
+        }
+        .nav-group.open > .nav-group-header .nav-chevron {
+            transform: rotate(180deg) !important;
+            opacity: 1 !important;
+            color: #38bdf8 !important;
+        }
+        .nav-group-items {
+            display: none !important;
+            flex-direction: column !important;
+            gap: 2px !important;
+            padding: 3px 0 6px 32px !important;
+        }
+        .nav-group.open > .nav-group-items {
+            display: flex !important;
+        }
+        .nav-sub-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 6px 12px !important;
+            color: #94a3b8 !important;
+            font-size: 12.5px !important;
+            font-weight: 500 !important;
+            border-radius: 6px !important;
+            transition: all 0.15s ease !important;
+            text-decoration: none !important;
+            line-height: 1.4 !important;
+        }
+        .nav-sub-item::before {
+            content: "•";
+            color: #64748b;
+            font-size: 14px;
+        }
+        .nav-sub-item:hover {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+        }
+        .nav-sub-item:hover::before {
+            color: #38bdf8;
+        }
+        .nav-sub-item.active {
+            color: #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.14) !important;
+            font-weight: 600 !important;
+        }
+        .nav-sub-item.active::before {
+            color: #38bdf8;
+        }
+        html[dir="rtl"] .nav-group-header {
+            text-align: right !important;
+            direction: rtl !important;
+        }
+        html[dir="rtl"] .nav-group-title-wrap {
+            text-align: right !important;
+        }
+        html[dir="rtl"] .nav-group-items {
+            padding-left: 0 !important;
+            padding-right: 32px !important;
+        }
+        html[dir="rtl"] .nav-group.active-group > .nav-group-header {
+            border-left: none !important;
+            border-right: 3px solid #2563eb !important;
+        }
+    </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -30,48 +149,87 @@
                 </a>
             </div>
 
+            <!-- Prominent Sidebar Language Switcher -->
+            <div style="padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.18);">
+                <div style="display: flex; gap: 8px;">
+                    <a href="{% url 'core:switch_language' 'en' %}?next={{ request.get_full_path|urlencode }}" 
+                       class="lang-badge-btn {% if not IS_URDU %}active{% endif %}" 
+                       style="flex: 1; justify-content: center; font-size: 11.5px; padding: 6px 10px; border-radius: 8px; border: 1px solid {% if not IS_URDU %}var(--primary){% else %}rgba(255,255,255,0.15){% endif %}; font-weight: 700;">
+                        🇬🇧 English
+                    </a>
+                    <a href="{% url 'core:switch_language' 'ur' %}?next={{ request.get_full_path|urlencode }}" 
+                       class="lang-badge-btn {% if IS_URDU %}active{% endif %}" 
+                       style="flex: 1; justify-content: center; font-size: 11.5px; padding: 6px 10px; border-radius: 8px; border: 1px solid {% if IS_URDU %}var(--primary){% else %}rgba(255,255,255,0.15){% endif %}; font-weight: 700;">
+                        🇵🇰 اردو
+                    </a>
+                </div>
+            </div>
+
             <div class="sidebar-body">
                 {% if request.user.is_student %}
                 <!-- DEDICATED STUDENT PORTAL SIDEBAR -->
-                <div class="sidebar-section-title">Student Portal</div>
+                <div class="sidebar-section-title">{% if IS_URDU %}اسٹوڈنٹ پورٹل{% else %}Student Portal{% endif %}</div>
                 
                 <a href="{% url 'students:student_dashboard' %}" class="nav-item {% if 'students/dashboard' in request.path or request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                     <span class="nav-icon">🎓</span>
-                    <span>My Dashboard</span>
+                    <span>{% if IS_URDU %}میرا ڈیش بورڈ{% else %}My Dashboard{% endif %}</span>
                 </a>
 
                 <a href="{% url 'lectures:lecture_list' %}" class="nav-item {% if request.resolver_match.app_name == 'lectures' and 'homework' not in request.path %}active{% endif %}">
                     <span class="nav-icon">🎧</span>
-                    <span>Class Lectures & Audio</span>
+                    <span>{% if IS_URDU %}کلاس لیکچرز اور آڈیو{% else %}Class Lectures & Audio{% endif %}</span>
                 </a>
 
                 <a href="{% url 'lectures:homework_list' %}" class="nav-item {% if 'homework' in request.path %}active{% endif %}">
                     <span class="nav-icon">📖</span>
-                    <span>Homework & Diary</span>
+                    <span>{% if IS_URDU %}ہوم ورک اور ڈائری{% else %}Homework & Diary{% endif %}</span>
                 </a>
 
                 <a href="{% url 'examinations:exam_list' %}" class="nav-item {% if request.resolver_match.app_name == 'examinations' %}active{% endif %}">
                     <span class="nav-icon">📝</span>
-                    <span>Exams & Results</span>
+                    <span>{% if IS_URDU %}امتحانات اور نتائج{% else %}Exams & Results{% endif %}</span>
                 </a>
 
                 <a href="{% url 'students:student_dashboard' %}#tab-attendance" class="nav-item">
                     <span class="nav-icon">📊</span>
-                    <span>Attendance Register</span>
+                    <span>{% if IS_URDU %}حاضری کا رجسٹر{% else %}Attendance Register{% endif %}</span>
                 </a>
 
-                <div class="sidebar-section-title">Communication & Info</div>
+                <div class="sidebar-section-title">{% if IS_URDU %}اطلاعات و اعلانات{% else %}Communication & Info{% endif %}</div>
 
                 <a href="{% url 'communication:announcement_list' %}" class="nav-item {% if 'communication/announcements' in request.path or request.resolver_match.url_name == 'announcement_list' %}active{% endif %}">
                     <span class="nav-icon">📢</span>
-                    <span>Notice Board</span>
+                    <span>{% if IS_URDU %}نوٹس بورڈ{% else %}Notice Board{% endif %}</span>
                 </a>
 
-                <div class="sidebar-section-title">User Account</div>
+                <div class="sidebar-section-title">{% if IS_URDU %}چھٹی مینیجمنٹ{% else %}Leave Management{% endif %}</div>
+
+                <a href="{% url 'teachers:leave_initiate' %}" class="nav-item {% if 'leave/initiate' in request.path %}active{% endif %}">
+                    <span class="nav-icon">✏️</span>
+                    <span>{% if IS_URDU %}چھٹی کی درخواست{% else %}Initiate Request{% endif %}</span>
+                </a>
+
+                <a href="{% url 'teachers:leave_list' %}" class="nav-item {% if 'leave/list' in request.path %}active{% endif %}">
+                    <span class="nav-icon">📋</span>
+                    <span>{% if IS_URDU %}میری چھٹیاں{% else %}Leave List{% endif %}</span>
+                </a>
+
+                <a href="{% url 'teachers:leave_balance' %}" class="nav-item {% if 'leave/balance' in request.path %}active{% endif %}">
+                    <span class="nav-icon">📊</span>
+                    <span>{% if IS_URDU %}چھٹی بیلنس{% else %}Leave Balance{% endif %}</span>
+                </a>
+
+                <a href="{% url 'teachers:leave_applications' %}" class="nav-item {% if 'leave/applications' in request.path %}active{% endif %}">
+                    <span class="nav-icon">📄</span>
+                    <span>{% if IS_URDU %}درخواستوں کا جائزہ{% else %}Leave Applications{% endif %}</span>
+                </a>
+
+                <div class="sidebar-section-title">{% if IS_URDU %}صارف اکاؤنٹ{% else %}User Account{% endif %}</div>
+
 
                 <a href="{% url 'core:notifications' %}" class="nav-item {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
                     <span class="nav-icon">🔔</span>
-                    <span>Notifications</span>
+                    <span>{% if IS_URDU %}اطلاعات{% else %}Notifications{% endif %}</span>
                     {% if unread_notifications_count > 0 %}
                     <span class="nav-badge" style="background: var(--danger);">{{ unread_notifications_count }}</span>
                     {% endif %}
@@ -79,135 +237,336 @@
 
                 <a href="{% url 'accounts:profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
                     <span class="nav-icon">👤</span>
-                    <span>My Profile</span>
+                    <span>{% if IS_URDU %}میرا پروفائل{% else %}My Profile{% endif %}</span>
                 </a>
 
                 {% else %}
-                <!-- FULL STAFF & ADMIN NAVIGATION -->
-                <div class="sidebar-section-title">Overview (مین اوور ویو)</div>
+                <!-- FULL STAFF & ADMIN NAVIGATION ACCORDION -->
                 
+                <!-- 1. OVERVIEW -->
                 <a href="{% url 'core:dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                     <span class="nav-icon">📊</span>
-                    <span>Dashboard</span>
+                    <span>{% if IS_URDU %}ڈیش بورڈ{% else %}Dashboard{% endif %}</span>
                 </a>
 
-                <div class="sidebar-section-title">Students & Academics (طلباء اور کلاسز)</div>
+                <!-- 2. STUDENTS MODULE -->
+                <div class="nav-group {% if request.resolver_match.app_name == 'students' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'students' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">👨‍🎓</span>
+                        <span class="nav-group-title">{% if IS_URDU %}طلباء شعبہ{% else %}Students{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'students:student_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}طلباء کی ڈائرکٹری{% else %}Students Directory{% endif %}</span>
+                        </a>
+                        <a href="{% url 'students:student_add' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'student_add' %}active{% endif %}">
+                            <span>{% if IS_URDU %}نیا داخلہ (ایڈمشن){% else %}New Admission{% endif %}</span>
+                        </a>
+                        {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
+                        <a href="{% url 'students:student_promotion' %}" class="nav-sub-item {% if 'promotion' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}ترقی و تنزلی (پروموشن){% else %}Promote / Demote{% endif %}</span>
+                        </a>
+                        <a href="{% url 'students:batch_id_cards' %}" class="nav-sub-item {% if 'batch' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}بیچ شناختی کارڈز{% else %}Batch ID Cards{% endif %}</span>
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'students:parent_portal' %}" class="nav-sub-item {% if 'portal' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}پیرنٹ پورٹل{% else %}Parent Portal{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
 
-                <a href="{% url 'students:student_list' %}" class="nav-item {% if request.resolver_match.app_name == 'students' and 'promotion' not in request.path and 'batch' not in request.path %}active{% endif %}">
-                    <span class="nav-icon">👨‍🎓</span>
-                    <span>Students Directory</span>
-                </a>
-
-                <a href="{% url 'attendance:student_attendance' %}" class="nav-item {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}">
-                    <span class="nav-icon">📅</span>
-                    <span>Daily Attendance</span>
-                </a>
-
+                <!-- 3. ACADEMICS MODULE -->
                 {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
-                <a href="{% url 'academics:class_list' %}" class="nav-item {% if 'academics/classes' in request.path or 'academics/subjects' in request.path %}active{% endif %}">
-                    <span class="nav-icon">🏫</span>
-                    <span>Classes & Sections</span>
-                </a>
+                <div class="nav-group {% if request.resolver_match.app_name == 'academics' or request.resolver_match.app_name == 'syllabus' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'academics' or request.resolver_match.app_name == 'syllabus' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">🏫</span>
+                        <span class="nav-group-title">{% if IS_URDU %}تعلیمی امور و کلاسز{% else %}Academics{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'academics:class_list' %}" class="nav-sub-item {% if 'academics/classes' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}کلاسز اور سیکشنز{% else %}Classes & Sections{% endif %}</span>
+                        </a>
+                        <a href="{% url 'academics:subject_list' %}" class="nav-sub-item {% if 'academics/subjects' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}مضامین اور اساتذہ{% else %}Subjects & Faculty{% endif %}</span>
+                        </a>
+                        <a href="{% url 'academics:timetable' %}" class="nav-sub-item {% if 'timetable' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}کلاس ٹائم ٹیبل{% else %}Class Timetable{% endif %}</span>
+                        </a>
+                        <a href="{% url 'syllabus:tracker' %}" class="nav-sub-item {% if request.resolver_match.app_name == 'syllabus' %}active{% endif %}">
+                            <span>{% if IS_URDU %}نصاب (سلیبس ٹریکر){% else %}Syllabus Tracker{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
                 {% endif %}
 
-                <a href="{% url 'academics:timetable' %}" class="nav-item {% if 'timetable' in request.path %}active{% endif %}">
-                    <span class="nav-icon">🕒</span>
-                    <span>Class Timetable</span>
-                </a>
+                <!-- 4. ATTENDANCE MODULE -->
+                <div class="nav-group {% if request.resolver_match.app_name == 'attendance' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'attendance' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">📅</span>
+                        <span class="nav-group-title">{% if IS_URDU %}حاضری کا نظام{% else %}Attendance{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'attendance:student_attendance' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'student_attendance' %}active{% endif %}">
+                            <span>{% if IS_URDU %}طلباء روزانہ حاضری{% else %}Student Attendance{% endif %}</span>
+                        </a>
+                        <a href="{% url 'attendance:teacher_attendance' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'teacher_attendance' %}active{% endif %}">
+                            <span>{% if IS_URDU %}اساتذہ روزانہ حاضری{% else %}Staff Attendance{% endif %}</span>
+                        </a>
+                        <a href="{% url 'attendance:attendance_report' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'attendance_report' %}active{% endif %}">
+                            <span>{% if IS_URDU %}ماہانہ حاضری رپورٹ{% else %}Monthly Report{% endif %}</span>
+                        </a>
+                        {% if request.user.is_admin or request.user.is_principal %}
+                        <a href="{% url 'attendance:biometric_dashboard' %}" class="nav-sub-item {% if 'biometric' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}بایومیٹرک ڈیوائس سنک{% else %}Biometric Device Sync{% endif %}</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
 
-                <a href="{% url 'lectures:homework_list' %}" class="nav-item {% if 'lectures' in request.path %}active{% endif %}">
-                    <span class="nav-icon">📖</span>
-                    <span>Homework & Diary</span>
-                </a>
+                <!-- 5. LECTURES & HOMEWORK -->
+                <div class="nav-group {% if request.resolver_match.app_name == 'lectures' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'lectures' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">📖</span>
+                        <span class="nav-group-title">{% if IS_URDU %}لیکچرز اور ڈائری{% else %}Lectures & Homework{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'lectures:lecture_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'lecture_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}روزانہ لیکچرز ڈائری{% else %}Daily Lectures Diary{% endif %}</span>
+                        </a>
+                        <a href="{% url 'lectures:lecture_add' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'lecture_add' %}active{% endif %}">
+                            <span>{% if IS_URDU %}نیا لیکچر درج کریں{% else %}Add Daily Lecture{% endif %}</span>
+                        </a>
+                        <a href="{% url 'lectures:homework_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}ہوم ورک اور اسائنمنٹس{% else %}Homework & Diary{% endif %}</span>
+                        </a>
+                        <a href="{% url 'lectures:homework_add' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'homework_add' %}active{% endif %}">
+                            <span>{% if IS_URDU %}ہوم ورک تفویض کریں{% else %}Assign Homework{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
 
-                {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
-                <a href="{% url 'students:student_promotion' %}" class="nav-item {% if 'promotion' in request.path %}active{% endif %}">
-                    <span class="nav-icon">🚀</span>
-                    <span>Promote / Demote</span>
-                </a>
+                <!-- 6. EXAMINATIONS MODULE -->
+                <div class="nav-group {% if request.resolver_match.app_name == 'examinations' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'examinations' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">📝</span>
+                        <span class="nav-group-title">{% if IS_URDU %}امتحانات اور نتائج{% else %}Examinations{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'examinations:exam_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'exam_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}امتحانات اور نمبرات{% else %}Exams & Marks Entry{% endif %}</span>
+                        </a>
+                        {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
+                        <a href="{% url 'examinations:exam_create' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'exam_create' %}active{% endif %}">
+                            <span>{% if IS_URDU %}نیا امتحان شیڈول کریں{% else %}Schedule New Exam{% endif %}</span>
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'examinations:cbt_list' %}" class="nav-sub-item {% if 'cbt' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}آن لائن CBT امتحانات{% else %}Online CBT Tests{% endif %}</span>
+                        </a>
+                        {% if request.user.is_admin or request.user.is_principal %}
+                        <a href="{% url 'examinations:grade_scales' %}" class="nav-sub-item {% if 'grade-scales' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}گریڈنگ اسکیلز{% else %}Grading Scales{% endif %}</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 7. FEES & FINANCE MODULE -->
+                {% if request.user.is_admin or request.user.is_principal or request.user.is_accountant %}
+                <div class="nav-group {% if request.resolver_match.app_name == 'fees' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'fees' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">💳</span>
+                        <span class="nav-group-title">{% if IS_URDU %}فیس مینجمنٹ{% else %}Finance & Fees{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'fees:fee_dashboard' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'fee_dashboard' %}active{% endif %}">
+                            <span>{% if IS_URDU %}فیس ڈیش بورڈ{% else %}Fee Dashboard{% endif %}</span>
+                        </a>
+                        <a href="{% url 'fees:invoice_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'invoice_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}فیس چالان و انوائسز{% else %}Invoices & Challans{% endif %}</span>
+                        </a>
+                        <a href="{% url 'fees:collect_payment' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'collect_payment' %}active{% endif %}">
+                            <span>{% if IS_URDU %}فیس وصولی (کلیکشن){% else %}Collect Fee Payment{% endif %}</span>
+                        </a>
+                        <a href="{% url 'fees:defaulters_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'defaulters_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}بقایاجات (ڈیفالٹرز فہرست){% else %}Fee Defaulters List{% endif %}</span>
+                        </a>
+                        <a href="{% url 'fees:bulk_generate' %}" class="nav-sub-item {% if 'bulk-generate' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}بلک چالان جنریٹر{% else %}Bulk Generate Vouchers{% endif %}</span>
+                        </a>
+                        <a href="{% url 'fees:fee_structures' %}" class="nav-sub-item {% if 'structures' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}فیس اسٹرکچر کیٹلاگ{% else %}Fee Structures{% endif %}</span>
+                        </a>
+                        <a href="{% url 'fees:student_discounts' %}" class="nav-sub-item {% if 'discounts' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}رعایتیں (ڈسکاؤنٹس){% else %}Student Discounts{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
                 {% endif %}
 
-                <div class="sidebar-section-title">Exams & Results (امتحانات اور رزلٹ)</div>
+                <!-- 8. DAILY EXPENSES -->
+                {% if request.user.is_admin or request.user.is_principal or request.user.is_accountant %}
+                <div class="nav-group {% if request.resolver_match.app_name == 'expenses' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'expenses' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">🧾</span>
+                        <span class="nav-group-title">{% if IS_URDU %}روزانہ کے اخراجات{% else %}Expenses{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'expenses:expense_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}اخراجات کا رجسٹر{% else %}Expenses Register{% endif %}</span>
+                        </a>
+                        <a href="{% url 'expenses:expense_create' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'expense_create' %}active{% endif %}">
+                            <span>{% if IS_URDU %}نیا خرچہ درج کریں{% else %}Record Expense{% endif %}</span>
+                        </a>
+                        <a href="{% url 'expenses:financial_summary' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'financial_summary' %}active{% endif %}">
+                            <span>{% if IS_URDU %}مالیاتی خلاصہ{% else %}Financial Summary{% endif %}</span>
+                        </a>
+                        <a href="{% url 'expenses:category_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}اخراجات کی اقسام{% else %}Expense Categories{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
 
-                <a href="{% url 'examinations:exam_list' %}" class="nav-item {% if request.resolver_match.app_name == 'examinations' %}active{% endif %}">
-                    <span class="nav-icon">📝</span>
-                    <span>Exams & Marks Entry</span>
-                </a>
+                <!-- 9. STAFF & FACULTY -->
+                {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
+                <div class="nav-group {% if request.resolver_match.app_name == 'teachers' and 'leave' not in request.path %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'teachers' and 'leave' not in request.path %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">👩‍🏫</span>
+                        <span class="nav-group-title">{% if IS_URDU %}اساتذہ اور عملہ{% else %}Staff & Faculty{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'teachers:teacher_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'teacher_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}اساتذہ کی ڈائرکٹری{% else %}Faculty Directory{% endif %}</span>
+                        </a>
+                        <a href="{% url 'teachers:teacher_add' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'teacher_add' %}active{% endif %}">
+                            <span>{% if IS_URDU %}نیا استاد شامل کریں{% else %}Add Faculty Member{% endif %}</span>
+                        </a>
+                        <a href="{% url 'teachers:salary_list' %}" class="nav-sub-item {% if 'salary' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}تنخواہ و پے رول{% else %}Salary & Payroll{% endif %}</span>
+                        </a>
+                        <a href="{% url 'teachers:performance_dashboard' %}" class="nav-sub-item {% if 'performance' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}کارکردگی اسکورنگ{% else %}Faculty Performance{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
 
-                <a href="{% url 'reports:reports_hub' %}" class="nav-item {% if request.resolver_match.app_name == 'reports' and 'executive' not in request.path %}active{% endif %}">
-                    <span class="nav-icon">📈</span>
-                    <span>Reports & Analytics</span>
-                </a>
+                <!-- 9b. LEAVE MANAGEMENT MODULE -->
+                {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator or request.user.is_teacher %}
+                <div class="nav-group {% if 'leave' in request.path %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if 'leave' in request.path %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">🌴</span>
+                        <span class="nav-group-title">{% if IS_URDU %}چھٹی مینیجمنٹ{% else %}Leave Management{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'teachers:leave_initiate' %}" class="nav-sub-item {% if 'leave/initiate' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}چھٹی کی درخواست{% else %}Initiate Request{% endif %}</span>
+                        </a>
+                        <a href="{% url 'teachers:leave_list' %}" class="nav-sub-item {% if 'leave/list' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}چھٹیوں کی فہرست{% else %}Leave List{% endif %}</span>
+                        </a>
+                        <a href="{% url 'teachers:leave_balance' %}" class="nav-sub-item {% if 'leave/balance' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}چھٹی بیلنس{% else %}Leave Balance{% endif %}</span>
+                        </a>
+                        <a href="{% url 'teachers:leave_applications' %}" class="nav-sub-item {% if 'leave/applications' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}درخواستوں کا جائزہ{% else %}Leave Applications{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
 
+                <!-- 10. COMMUNICATION -->
+                <div class="nav-group {% if request.resolver_match.app_name == 'communication' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'communication' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">📢</span>
+                        <span class="nav-group-title">{% if IS_URDU %}اعلانات و پیغامات{% else %}Communication{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'communication:announcement_list' %}" class="nav-sub-item {% if request.resolver_match.url_name == 'announcement_list' %}active{% endif %}">
+                            <span>{% if IS_URDU %}نوٹس بورڈ / اعلانات{% else %}Notice Board{% endif %}</span>
+                        </a>
+                        {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
+                        <a href="{% url 'communication:broadcast_center' %}" class="nav-sub-item {% if 'broadcast' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}واٹس ایپ / SMS براڈکاسٹ{% else %}WhatsApp/SMS Broadcast{% endif %}</span>
+                        </a>
+                        <a href="{% url 'communication:template_list' %}" class="nav-sub-item {% if 'template' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}پیغامات کے ٹیمپلیٹس{% else %}Message Templates{% endif %}</span>
+                        </a>
+                        <a href="{% url 'communication:gateway_dashboard' %}" class="nav-sub-item {% if 'gateway' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}SMS / واٹس ایپ گیٹ وے{% else %}Gateways Setup{% endif %}</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 11. LOGISTICS (TRANSPORT, LIBRARY, INVENTORY) -->
+                {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator or request.user.is_staff_member %}
+                <div class="nav-group {% if request.resolver_match.app_name and request.resolver_match.app_name in 'transport,library,inventory' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name and request.resolver_match.app_name in 'transport,library,inventory' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-group-title">{% if IS_URDU %}لاجسٹکس و سہولیات{% else %}Logistics & Assets{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'transport:dashboard' %}" class="nav-sub-item {% if request.resolver_match.app_name == 'transport' %}active{% endif %}">
+                            <span>{% if IS_URDU %}ٹرانسپورٹ و بسیں{% else %}Transport & Fleet{% endif %}</span>
+                        </a>
+                        <a href="{% url 'library:dashboard' %}" class="nav-sub-item {% if request.resolver_match.app_name == 'library' %}active{% endif %}">
+                            <span>{% if IS_URDU %}لائبریری کیٹلاگ{% else %}Library Catalog{% endif %}</span>
+                        </a>
+                        <a href="{% url 'inventory:dashboard' %}" class="nav-sub-item {% if request.resolver_match.app_name == 'inventory' %}active{% endif %}">
+                            <span>{% if IS_URDU %}اسٹاک اور اثاثہ جات{% else %}Asset Inventory{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- 13. SYSTEM ADMINISTRATION -->
                 {% if request.user.is_admin or request.user.is_principal %}
-                <div class="sidebar-section-title">Finance & Fees (فیس اور اخراجات)</div>
-
-                <a href="{% url 'fees:fee_dashboard' %}" class="nav-item {% if request.resolver_match.app_name == 'fees' %}active{% endif %}">
-                    <span class="nav-icon">💳</span>
-                    <span>Fee Management</span>
-                </a>
-
-                <a href="{% url 'expenses:expense_list' %}" class="nav-item {% if request.resolver_match.app_name == 'expenses' %}active{% endif %}">
-                    <span class="nav-icon">🧾</span>
-                    <span>Daily Expenses</span>
-                </a>
-                {% endif %}
-
-                <div class="sidebar-section-title">Staff & Notices (اسٹاف اور نوٹس بورڈ)</div>
-
-                {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
-                <a href="{% url 'teachers:teacher_list' %}" class="nav-item {% if 'teachers' in request.path %}active{% endif %}">
-                    <span class="nav-icon">👩‍🏫</span>
-                    <span>Teachers & Staff</span>
-                </a>
-                {% endif %}
-
-                <a href="{% url 'communication:announcement_list' %}" class="nav-item {% if 'communication/announcements' in request.path or request.resolver_match.url_name == 'announcement_list' %}active{% endif %}">
-                    <span class="nav-icon">📢</span>
-                    <span>Notice Board</span>
-                </a>
-
-                {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
-                <a href="{% url 'communication:broadcast_center' %}" class="nav-item {% if 'broadcast' in request.path or 'gateways' in request.path %}active{% endif %}">
-                    <span class="nav-icon">💬</span>
-                    <span>WhatsApp Broadcast</span>
-                </a>
-                {% endif %}
-
-                {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator or request.user.is_accountant or request.user.is_staff_member %}
-                <div class="sidebar-section-title">Inventory & Stock (اسٹاک مینجمنٹ)</div>
-
-                <a href="{% url 'inventory:dashboard' %}" class="nav-item {% if request.resolver_match.app_name == 'inventory' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-                    <span class="nav-icon">📦</span>
-                    <span>Stock Dashboard</span>
-                </a>
-
-                <a href="{% url 'inventory:item_list' %}" class="nav-item {% if request.resolver_match.app_name == 'inventory' and request.resolver_match.url_name in 'item_list,item_create,item_edit' %}active{% endif %}">
-                    <span class="nav-icon">📋</span>
-                    <span>Stock Items</span>
-                </a>
-                {% endif %}
-
-                {% if request.user.is_admin or request.user.is_principal %}
-                <div class="sidebar-section-title">System Administration (سیٹنگز)</div>
-
-                <a href="{% url 'core:school_settings' %}" class="nav-item {% if 'settings/school' in request.path %}active{% endif %}">
-                    <span class="nav-icon">⚙️</span>
-                    <span>School Settings</span>
-                </a>
-
-                <a href="{% url 'core:activity_logs' %}" class="nav-item {% if 'activity-logs' in request.path %}active{% endif %}">
-                    <span class="nav-icon">🛡️</span>
-                    <span>Audit Trail Log</span>
-                </a>
+                <div class="nav-group {% if request.resolver_match.app_name == 'core' and request.resolver_match.url_name != 'dashboard' and request.resolver_match.url_name != 'notifications' %}active-group open{% endif %}">
+                    <div class="nav-group-header" role="button" tabindex="0" onclick="toggleNavGroup(this)" aria-expanded="{% if request.resolver_match.app_name == 'core' and request.resolver_match.url_name != 'dashboard' and request.resolver_match.url_name != 'notifications' %}true{% else %}false{% endif %}">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-group-title">{% if IS_URDU %}سسٹم ایڈمنسٹریشن{% else %}Administration{% endif %}</span>
+                        <span class="nav-chevron">▾</span>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="{% url 'core:school_settings' %}" class="nav-sub-item {% if 'settings/school' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}اسکول سیٹنگز{% else %}School Settings{% endif %}</span>
+                        </a>
+                        <a href="{% url 'core:campus_list' %}" class="nav-sub-item {% if 'campuses' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}کیمپسز و برانچز{% else %}Campuses & Branches{% endif %}</span>
+                        </a>
+                        <a href="{% url 'core:badge_scanner' %}" class="nav-sub-item {% if 'scanner' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}کیو آر بیج اسکینر{% else %}QR Badge Scanner{% endif %}</span>
+                        </a>
+                        <a href="{% url 'core:activity_logs' %}" class="nav-sub-item {% if 'activity-logs' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}آڈٹ لاگ{% else %}Audit Trail Log{% endif %}</span>
+                        </a>
+                        <a href="{% url 'core:database_backup' %}" class="nav-sub-item {% if 'backup' in request.path %}active{% endif %}">
+                            <span>{% if IS_URDU %}ڈیٹابیس بیک اپ{% else %}Database Backup{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
                 {% endif %}
                 {% endif %}
 
-                <div class="sidebar-section-title">User Area</div>
+                <div class="sidebar-section-title">{% if IS_URDU %}صارف اکاؤنٹ{% else %}User Area{% endif %}</div>
 
                 <a href="{% url 'core:notifications' %}" class="nav-item {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
                     <span class="nav-icon">🔔</span>
-                    <span>Notifications</span>
+                    <span>{% if IS_URDU %}اطلاعات{% else %}Notifications{% endif %}</span>
                     {% if unread_notifications_count > 0 %}
                     <span class="nav-badge" style="background: var(--danger);">{{ unread_notifications_count }}</span>
                     {% endif %}
@@ -215,7 +574,7 @@
 
                 <a href="{% url 'accounts:profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
                     <span class="nav-icon">👤</span>
-                    <span>My Profile</span>
+                    <span>{% if IS_URDU %}میرا پروفائل{% else %}My Profile{% endif %}</span>
                 </a>
             </div>
 
@@ -230,9 +589,9 @@
                     {% endif %}
                     <div class="user-quick-info">
                         <div class="user-quick-name">{% if request.user.student_profile %}{{ request.user.student_profile.get_full_name }}{% else %}{{ request.user.get_full_name|default:request.user.username }}{% endif %}</div>
-                        <div class="user-quick-role">{{ request.user.get_role_display }}</div>
+                        <div class="user-quick-role">{% if IS_URDU %}{{ request.user.get_role_display_ur }}{% else %}{{ request.user.get_role_display }}{% endif %}</div>
                     </div>
-                    <a href="{% url 'accounts:logout' %}" title="Logout" style="color: var(--danger); font-size: 16px; margin-left: 6px;">🚪</a>
+                    <a href="{% url 'accounts:logout' %}" title="{% if IS_URDU %}لاگ آؤٹ{% else %}Logout{% endif %}" style="color: var(--danger); font-size: 16px; margin-left: 6px;">🚪</a>
                 </div>
             </div>
         </aside>
@@ -248,28 +607,28 @@
                     {% if request.user.is_student %}
                     <div style="font-size: 13.5px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px;">
                         <span>🎓</span>
-                        <span>Student Portal — Welcome, {% if request.user.student_profile %}{{ request.user.student_profile.first_name }}{% else %}{{ request.user.first_name|default:request.user.username }}{% endif %}!</span>
+                        <span>{% if IS_URDU %}اسٹوڈنٹ پورٹل — خوش آمدید، {% if request.user.student_profile %}{{ request.user.student_profile.first_name }}{% else %}{{ request.user.first_name|default:request.user.username }}{% endif %}!{% else %}Student Portal — Welcome, {% if request.user.student_profile %}{{ request.user.student_profile.first_name }}{% else %}{{ request.user.first_name|default:request.user.username }}{% endif %}!{% endif %}</span>
                     </div>
                     {% else %}
                     <form action="{% url 'core:global_search' %}" method="GET" class="global-search-form" style="max-width: 280px;">
                         <span class="search-icon">🔍</span>
-                        <input type="text" name="q" class="search-input" placeholder="Search student, teacher, fee..." value="{{ request.GET.q|default:'' }}">
+                        <input type="text" name="q" class="search-input" placeholder="{% if IS_URDU %}طالب علم، استاد، فیس تلاش کریں...{% else %}Search student, teacher, fee...{% endif %}" value="{{ request.GET.q|default:'' }}">
                     </form>
 
                     <!-- Fast Quick Access Bar for Teachers & Staff -->
                     <div class="topbar-quick-links" style="display: flex; gap: 8px; align-items: center; margin-left: 12px;">
                         <a href="{% url 'students:student_add' %}" class="btn btn-sm btn-outline" style="font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: #ffffff;">
-                            ➕ Admission
+                            {% if IS_URDU %}➕ نیا داخلہ{% else %}➕ Admission{% endif %}
                         </a>
                         <a href="{% url 'examinations:exam_list' %}" class="btn btn-sm btn-outline" style="font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: #ffffff;">
-                            ✍️ Marks
+                            {% if IS_URDU %}✍️ نمبرات{% else %}✍️ Marks{% endif %}
                         </a>
                         <a href="{% url 'attendance:student_attendance' %}" class="btn btn-sm btn-outline" style="font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: #ffffff;">
-                            📅 Attendance
+                            {% if IS_URDU %}📅 حاضری{% else %}📅 Attendance{% endif %}
                         </a>
                         {% if request.user.is_admin or request.user.is_principal or request.user.is_accountant %}
                         <a href="{% url 'fees:fee_dashboard' %}" class="btn btn-sm btn-outline" style="font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: #ffffff;">
-                            💵 Fees
+                            {% if IS_URDU %}💵 فیس{% else %}💵 Fees{% endif %}
                         </a>
                         {% endif %}
                     </div>
@@ -277,27 +636,42 @@
                 </div>
 
                 <div class="topbar-right">
-                    <button id="themeToggleBtn" class="topbar-action-btn" title="Toggle Dark/Light Mode" onclick="toggleTheme()" style="cursor: pointer; background: transparent; border: 1px solid var(--border-color); border-radius: 8px;">
+                    <!-- Language Selector Pill (English / اردو) -->
+                    <div class="lang-switch-box" title="{% if IS_URDU %}زبان تبدیل کریں (انگریزی / اردو){% else %}Choose Language (English / Urdu){% endif %}">
+                        <a href="{% url 'core:switch_language' 'en' %}?next={{ request.get_full_path|urlencode }}" 
+                           class="lang-badge-btn {% if not IS_URDU %}active{% endif %}" 
+                           title="English">
+                            🇬🇧 EN
+                        </a>
+                        <span class="lang-divider">|</span>
+                        <a href="{% url 'core:switch_language' 'ur' %}?next={{ request.get_full_path|urlencode }}" 
+                           class="lang-badge-btn {% if IS_URDU %}active{% endif %}" 
+                           title="اردو">
+                            🇵🇰 اردو
+                        </a>
+                    </div>
+
+                    <button id="themeToggleBtn" class="topbar-action-btn" title="{% if IS_URDU %}ڈارک / لائٹ موڈ تبدیل کریں{% else %}Toggle Dark/Light Mode{% endif %}" onclick="toggleTheme()" style="cursor: pointer; background: transparent; border: 1px solid var(--border-color); border-radius: 8px;">
                         🌙
                     </button>
 
                     <span class="role-badge">
-                        🛡️ {{ request.user.get_role_display }}
+                        🛡️ {% if IS_URDU %}{{ request.user.get_role_display_ur }}{% else %}{{ request.user.get_role_display }}{% endif %}
                     </span>
 
-                    <a href="{% url 'core:notifications' %}" class="topbar-action-btn" title="Notifications">
+                    <a href="{% url 'core:notifications' %}" class="topbar-action-btn" title="{% if IS_URDU %}اطلاعات{% else %}Notifications{% endif %}">
                         🔔
                         {% if unread_notifications_count > 0 %}
                         <span class="notif-badge-dot">{{ unread_notifications_count }}</span>
                         {% endif %}
                     </a>
 
-                    <a href="{% url 'accounts:profile' %}" class="topbar-action-btn" title="Profile Settings">
+                    <a href="{% url 'accounts:profile' %}" class="topbar-action-btn" title="{% if IS_URDU %}پروفائل سیٹنگز{% else %}Profile Settings{% endif %}">
                         ⚙️
                     </a>
 
                     <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-sm" style="border-color: #fecaca; color: var(--danger);">
-                        Logout
+                        {% if IS_URDU %}لاگ آؤٹ{% else %}Logout{% endif %}
                     </a>
                 </div>
             </header>
@@ -324,7 +698,51 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/main.js' %}?v=4.0"></script>
+    <script src="{% static 'js/bilingual.js' %}?v=4.0"></script>
+    <script>
+    function toggleNavGroup(headerBtn) {
+        const group = headerBtn.closest('.nav-group');
+        if (!group) return;
+        const willOpen = !group.classList.contains('open');
+
+        // Auto-close ALL other accordion groups (strictly 1 open at a time)
+        document.querySelectorAll('.nav-group').forEach(function(g) {
+            g.classList.remove('open');
+            const otherBtn = g.querySelector('.nav-group-header');
+            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+        });
+
+        // Toggle the clicked group
+        if (willOpen) {
+            group.classList.add('open');
+            headerBtn.setAttribute('aria-expanded', 'true');
+        }
+    }
+    window.toggleNavGroup = toggleNavGroup;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Find if there is an active sub-item
+        const activeSubItem = document.querySelector('.nav-group .nav-sub-item.active');
+        
+        // Ensure only ONE group is open on page load
+        document.querySelectorAll('.nav-group').forEach(function(g) {
+            g.classList.remove('open');
+            const btn = g.querySelector('.nav-group-header');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+
+        if (activeSubItem) {
+            const parentGroup = activeSubItem.closest('.nav-group');
+            if (parentGroup) {
+                parentGroup.classList.add('open');
+                parentGroup.classList.add('active-group');
+                const btn = parentGroup.querySelector('.nav-group-header');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+    });
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

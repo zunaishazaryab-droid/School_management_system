@@ -1,19 +1,19 @@
 {% extends 'base/base.html' %}
 
-{% block title %}Students Directory | {{ school_settings.school_name }}{% endblock %}
+{% block title %}{% if IS_URDU %}طلباء کی ڈائرکٹری{% else %}Students Directory{% endif %} | {{ school_settings.school_name }}{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Students Directory</h1>
-        <p class="page-subtitle">Manage student enrollments, profiles, academic records, and status.</p>
+        <h1 class="page-title">{% if IS_URDU %}طلباء کی ڈائرکٹری{% else %}Students Directory{% endif %}</h1>
+        <p class="page-subtitle">{% if IS_URDU %}طلباء کے داخلے، پروفائلز، تعلیمی ریکارڈ اور اسٹیٹس کا انتظام کریں۔{% else %}Manage student enrollments, profiles, academic records, and status.{% endif %}</p>
     </div>
     <div style="display: flex; gap: 10px;">
         <a href="{% url 'students:student_promotion' %}" class="btn btn-outline">
-            🚀 Promote / Demote
+            {% if IS_URDU %}🚀 ترقی و تنزلی (پروموشن){% else %}🚀 Promote / Demote{% endif %}
         </a>
         <a href="{% url 'students:student_add' %}" class="btn btn-primary">
-            ➕ Add New Student
+            {% if IS_URDU %}➕ نیا طالب علم شامل کریں{% else %}➕ Add New Student{% endif %}
         </a>
     </div>
 </div>
@@ -24,13 +24,13 @@
         <form method="GET" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
             <!-- Search Box -->
             <div style="flex: 1; min-width: 240px; position: relative;">
-                <input type="text" name="search" class="form-control" placeholder="Search by name, ID, phone, father..." value="{{ search_query }}">
+                <input type="text" name="search" class="form-control" placeholder="{% if IS_URDU %}نام، داخلہ نمبر، فون، والد کے نام سے تلاش کریں...{% else %}Search by name, ID, phone, father...{% endif %}" value="{{ search_query }}">
             </div>
 
             <!-- Class Filter -->
             <div style="min-width: 160px;">
                 <select name="class_id" class="form-control" onchange="this.form.submit()">
-                    <option value="">All Classes</option>
+                    <option value="">{% if IS_URDU %}تمام کلاسز{% else %}All Classes{% endif %}</option>
                     {% for c in classes %}
                     <option value="{{ c.id }}" {% if selected_class == c.id %}selected{% endif %}>{{ c.name }}</option>
                     {% endfor %}
@@ -40,9 +40,9 @@
             <!-- Section Filter -->
             <div style="min-width: 150px;">
                 <select name="section_id" class="form-control" onchange="this.form.submit()">
-                    <option value="">All Sections</option>
+                    <option value="">{% if IS_URDU %}تمام سیکشنز{% else %}All Sections{% endif %}</option>
                     {% for s in sections %}
-                    <option value="{{ s.id }}" {% if selected_section == s.id %}selected{% endif %}>{{ s.class_room.name }} - Sec {{ s.name }}</option>
+                    <option value="{{ s.id }}" {% if selected_section == s.id %}selected{% endif %}>{{ s.class_room.name }} - {% if IS_URDU %}سیکشن{% else %}Sec{% endif %} {{ s.name }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -50,15 +50,15 @@
             <!-- Status Filter -->
             <div style="min-width: 130px;">
                 <select name="status" class="form-control" onchange="this.form.submit()">
-                    <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>Active</option>
-                    <option value="INACTIVE" {% if selected_status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
-                    <option value="GRADUATED" {% if selected_status == 'GRADUATED' %}selected{% endif %}>Graduated</option>
-                    <option value="TRANSFERRED" {% if selected_status == 'TRANSFERRED' %}selected{% endif %}>Transferred</option>
+                    <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>{% if IS_URDU %}فعال{% else %}Active{% endif %}</option>
+                    <option value="INACTIVE" {% if selected_status == 'INACTIVE' %}selected{% endif %}>{% if IS_URDU %}غیر فعال{% else %}Inactive{% endif %}</option>
+                    <option value="GRADUATED" {% if selected_status == 'GRADUATED' %}selected{% endif %}>{% if IS_URDU %}فارغ التحصیل{% else %}Graduated{% endif %}</option>
+                    <option value="TRANSFERRED" {% if selected_status == 'TRANSFERRED' %}selected{% endif %}>{% if IS_URDU %}تبادلہ شدہ{% else %}Transferred{% endif %}</option>
                 </select>
             </div>
 
-            <button type="submit" class="btn btn-outline btn-sm">Filter</button>
-            <a href="{% url 'students:student_list' %}" class="btn btn-outline btn-sm" style="color: var(--text-muted);">Reset</a>
+            <button type="submit" class="btn btn-outline btn-sm">{% if IS_URDU %}فلٹر کریں{% else %}Filter{% endif %}</button>
+            <a href="{% url 'students:student_list' %}" class="btn btn-outline btn-sm" style="color: var(--text-muted);">{% if IS_URDU %}ری سیٹ{% else %}Reset{% endif %}</a>
         </form>
     </div>
 </div>
@@ -67,19 +67,19 @@
 <div class="card">
     <div class="card-header">
         <div class="card-title">
-            <span>👨‍🎓 Student Records ({{ students_count }})</span>
+            <span>👨‍🎓 {% if IS_URDU %}طلباء کے ریکارڈ ({{ students_count }}){% else %}Student Records ({{ students_count }}){% endif %}</span>
         </div>
     </div>
     <div class="card-body" style="padding: 0; overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px;">
+        <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 13.5px;">
             <thead>
                 <tr style="border-bottom: 1px solid var(--card-border); background: #f8fafc; color: var(--text-muted);">
-                    <th style="padding: 12px 18px;">Student Info</th>
-                    <th style="padding: 12px 18px;">Admission ID</th>
-                    <th style="padding: 12px 18px;">Class & Section</th>
-                    <th style="padding: 12px 18px;">Guardian & WhatsApp</th>
-                    <th style="padding: 12px 18px;">Status</th>
-                    <th style="padding: 12px 18px; text-align: right;">Actions</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}طالب علم کی معلومات{% else %}Student Info{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}داخلہ نمبر{% else %}Admission ID{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}کلاس اور سیکشن{% else %}Class & Section{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}سرپرست اور واٹس ایپ{% else %}Guardian & WhatsApp{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}اسٹیٹس{% else %}Status{% endif %}</th>
+                    <th style="padding: 12px 18px;">{% if IS_URDU %}اقدامات{% else %}Actions{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -96,7 +96,13 @@
                                 <a href="{% url 'students:student_detail' st.id %}" style="font-weight: 600; color: var(--text-main);">
                                     {{ st.get_full_name }}
                                 </a>
-                                <div style="font-size: 12px; color: var(--text-muted);">Roll No: {{ st.roll_number|default:"N/A" }} • {{ st.gender }}</div>
+                                <div style="font-size: 12px; color: var(--text-muted);">
+                                    {% if IS_URDU %}
+                                    رول نمبر: {{ st.roll_number|default:"N/A" }} • {% if st.gender == 'MALE' %}مرد / لڑکا{% elif st.gender == 'FEMALE' %}خواتین / لڑکی{% else %}{{ st.gender }}{% endif %}
+                                    {% else %}
+                                    Roll No: {{ st.roll_number|default:"N/A" }} • {{ st.gender }}
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                     </td>
@@ -105,7 +111,7 @@
                     </td>
                     <td style="padding: 12px 18px;">
                         <span class="role-badge" style="background: #f1f5f9; color: var(--text-main); border: none;">
-                            {{ st.current_class.name }} (Sec {{ st.current_section.name }})
+                            {{ st.current_class.name }} ({% if IS_URDU %}سیکشن{% else %}Sec{% endif %} {{ st.current_section.name }})
                         </span>
                     </td>
                     <td style="padding: 12px 18px;">
@@ -114,23 +120,23 @@
                     </td>
                     <td style="padding: 12px 18px;">
                         {% if st.status == 'ACTIVE' %}
-                        <span class="role-badge" style="background: var(--success-light); color: var(--success); border-color: var(--success-border);">Active</span>
+                        <span class="role-badge" style="background: var(--success-light); color: var(--success); border-color: var(--success-border);">{% if IS_URDU %}فعال{% else %}Active{% endif %}</span>
                         {% elif st.status == 'INACTIVE' %}
-                        <span class="role-badge" style="background: var(--danger-light); color: var(--danger); border-color: var(--danger-border);">Inactive</span>
+                        <span class="role-badge" style="background: var(--danger-light); color: var(--danger); border-color: var(--danger-border);">{% if IS_URDU %}غیر فعال{% else %}Inactive{% endif %}</span>
                         {% else %}
                         <span class="role-badge" style="background: #f1f5f9; color: var(--text-muted);">{{ st.status }}</span>
                         {% endif %}
                     </td>
-                    <td style="padding: 12px 18px; text-align: right;">
+                    <td style="padding: 12px 18px;">
                         <div style="display: inline-flex; gap: 6px;">
-                            <a href="{% url 'students:student_detail' st.id %}" class="btn btn-outline btn-sm" title="View Full Profile">
-                                👁️ View
+                            <a href="{% url 'students:student_card' st.id %}" class="btn btn-outline btn-sm" title="{% if IS_URDU %}شناختی کارڈ پرنٹ کریں{% else %}Print ID Card{% endif %}">
+                                🪪 {% if IS_URDU %}کارڈ{% else %}Card{% endif %}
                             </a>
-                            <a href="{% url 'students:student_edit' st.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline btn-sm" title="Edit Student">
-                                ✏️ Edit
+                            <a href="{% url 'students:student_edit' st.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline btn-sm" title="{% if IS_URDU %}طالب علم کی معلومات میں ترمیم کریں{% else %}Edit Student{% endif %}">
+                                ✏️ {% if IS_URDU %}ترمیم{% else %}Edit{% endif %}
                             </a>
-                            <a href="{% url 'students:student_card' st.id %}" class="btn btn-outline btn-sm" title="Print ID Card">
-                                🪪 Card
+                            <a href="{% url 'students:student_detail' st.id %}" class="btn btn-outline btn-sm" title="{% if IS_URDU %}مکمل پروفائل دیکھیں{% else %}View Full Profile{% endif %}">
+                                👁️ {% if IS_URDU %}دیکھیں{% else %}View{% endif %}
                             </a>
                         </div>
                     </td>
@@ -138,7 +144,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
-                        No students found matching your criteria.
+                        {% if IS_URDU %}آپ کے منتخب کردہ معیار کے مطابق کوئی طالب علم نہیں ملا۔{% else %}No students found matching your criteria.{% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -150,17 +156,21 @@
     {% if page_obj.has_other_pages %}
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-top: 1px solid var(--card-border);">
         <span style="font-size: 12.5px; color: var(--text-muted);">
+            {% if IS_URDU %}
+            صفحہ {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+            {% else %}
             Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            {% endif %}
         </span>
         <div style="display: flex; gap: 6px;">
             {% if page_obj.has_previous %}
             <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&class_id={{ selected_class|default:'' }}&section_id={{ selected_section|default:'' }}&status={{ selected_status }}" class="btn btn-outline btn-sm">
-                ◀ Previous
+                {% if IS_URDU %}◀ پچھلا{% else %}◀ Previous{% endif %}
             </a>
             {% endif %}
             {% if page_obj.has_next %}
             <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&class_id={{ selected_class|default:'' }}&section_id={{ selected_section|default:'' }}&status={{ selected_status }}" class="btn btn-outline btn-sm">
-                Next ▶
+                {% if IS_URDU %}اگلا ▶{% else %}Next ▶{% endif %}
             </a>
             {% endif %}
         </div>

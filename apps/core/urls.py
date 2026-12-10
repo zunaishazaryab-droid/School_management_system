@@ -34,5 +34,8 @@ urlpatterns = [
     path('campuses/switch/<int:branch_id>/', views.switch_campus_view, name='switch_campus'),
     path('verify-badge/<str:token>/', views.verify_badge_view, name='verify_badge'),
     path('security/scanner/', views.badge_scanner_view, name='badge_scanner'),
+
+    # Bilingual Localization (English / Urdu)
+    path('switch-language/<str:lang_code>/', views.switch_language_view, name='switch_language'),
 ]
 

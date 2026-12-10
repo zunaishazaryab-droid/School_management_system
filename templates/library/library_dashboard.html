@@ -1,27 +1,29 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}
+{% if IS_URDU %}لائبریری مینجمنٹ سسٹم - اسکول ERP{% else %}{{ page_title }}{% endif %}
+{% endblock %}
 
 {% block content %}
-<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
     <div>
         <h1 class="page-title" style="font-size: 24px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">
-            📚 Library Management System
+            📚 {% if IS_URDU %}لائبریری مینجمنٹ سسٹم{% else %}Library Management System{% endif %}
         </h1>
         <p class="page-subtitle" style="color: var(--text-muted); font-size: 14px;">
-            Book cataloging, rack & shelf management, borrowing/return workflows, and fine tracking.
+            {% if IS_URDU %}کتب کی کیٹلاگنگ، ریک اور شیلف کا انتظام، کتب کا اجرا اور واپسی کا ریکارڈ۔{% else %}Book cataloging, rack & shelf management, borrowing/return workflows, and fine tracking.{% endif %}
         </p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{% url 'library:issue_create' %}" class="btn btn-primary">
-            📖 Issue Book
+            📖 {% if IS_URDU %}کتاب جاری کریں{% else %}Issue Book{% endif %}
         </a>
         <a href="{% url 'library:book_create' %}" class="btn btn-outline">
-            ➕ Add Book
+            ➕ {% if IS_URDU %}نئی کتاب شامل کریں{% else %}Add Book{% endif %}
         </a>
         <a href="{% url 'library:issue_list' %}" class="btn btn-outline">
-            📋 Issue Register
+            📋 {% if IS_URDU %}اجرا کا رجسٹر{% else %}Issue Register{% endif %}
         </a>
     </div>
 </div>
@@ -33,8 +35,12 @@
             📚
         </div>
         <div>
-            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Book Titles</div>
-            <div style="font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 2px;">{{ total_titles }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Unique Titles</span></div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}کتب کے عنوانات{% else %}Book Titles{% endif %}
+            </div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 2px;">
+                {{ total_titles }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">{% if IS_URDU %}منفرد عنوانات{% else %}Unique Titles{% endif %}</span>
+            </div>
         </div>
     </div>
 
@@ -43,8 +49,12 @@
             📦
         </div>
         <div>
-            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Available Stock</div>
-            <div style="font-size: 22px; font-weight: 800; color: #166534; margin-top: 2px;">{{ available_copies }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">/ {{ total_copies }} Copies</span></div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}دستیاب اسٹاک{% else %}Available Stock{% endif %}
+            </div>
+            <div style="font-size: 22px; font-weight: 800; color: #166534; margin-top: 2px;">
+                {{ available_copies }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">/ {{ total_copies }} {% if IS_URDU %}کاپیاں{% else %}Copies{% endif %}</span>
+            </div>
         </div>
     </div>
 
@@ -53,8 +63,12 @@
             📖
         </div>
         <div>
-            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Active Loans</div>
-            <div style="font-size: 22px; font-weight: 800; color: #b45309; margin-top: 2px;">{{ active_loans }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Issued</span></div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}جاری شدہ کتب{% else %}Active Loans{% endif %}
+            </div>
+            <div style="font-size: 22px; font-weight: 800; color: #b45309; margin-top: 2px;">
+                {{ active_loans }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">{% if IS_URDU %}جاری شدہ{% else %}Issued{% endif %}</span>
+            </div>
         </div>
     </div>
 
@@ -63,35 +77,49 @@
             ⚠️
         </div>
         <div>
-            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Overdue Books</div>
-            <div style="font-size: 22px; font-weight: 800; color: #dc2626; margin-top: 2px;">{{ overdue_loans }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Pending</span></div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}زائد المیعاد کتب{% else %}Overdue Books{% endif %}
+            </div>
+            <div style="font-size: 22px; font-weight: 800; color: #dc2626; margin-top: 2px;">
+                {{ overdue_loans }} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">{% if IS_URDU %}باقی ہیں{% else %}Pending{% endif %}</span>
+            </div>
         </div>
     </div>
 </div>
 
-<div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
     <!-- Catalog Preview -->
     <div class="card" style="background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); padding: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
-            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0;">📚 Featured Books in Catalog</h3>
-            <a href="{% url 'library:book_list' %}" style="font-size: 12.5px; color: var(--primary-color); font-weight: 600;">Browse All Books →</a>
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0;">
+                📚 {% if IS_URDU %}لائبریری کیٹلاگ کتب{% else %}Featured Books in Catalog{% endif %}
+            </h3>
+            <a href="{% url 'library:book_list' %}" style="font-size: 12.5px; color: var(--primary); font-weight: 600;">
+                {% if IS_URDU %}تمام کتب دیکھیں ←{% else %}Browse All Books →{% endif %}
+            </a>
         </div>
         <div style="display: flex; flex-direction: column; gap: 12px;">
             {% for b in books %}
             <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <div style="font-weight: 700; font-size: 14px; color: var(--text-main);">{{ b.title }}</div>
-                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Author: {{ b.author }} | ISBN: {{ b.isbn|default:"N/A" }}</div>
-                    <div style="font-size: 12px; color: #475569; margin-top: 2px;">Location: <strong>{{ b.rack_location|default:"Main Rack" }}</strong> | Category: <span class="badge" style="background: #e0e7ff; color: #4338ca; font-size: 11px;">{{ b.category.name|default:"General" }}</span></div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                        {% if IS_URDU %}مصنف:{% else %}Author:{% endif %} {{ b.author }} | ISBN: {{ b.isbn|default:"N/A" }}
+                    </div>
+                    <div style="font-size: 12px; color: #475569; margin-top: 2px;">
+                        {% if IS_URDU %}مقام:{% else %}Location:{% endif %} <strong>{{ b.rack_location|default:"مین ریک" }}</strong> | {% if IS_URDU %}زمرہ:{% else %}Category:{% endif %} <span class="badge" style="background: #e0e7ff; color: #4338ca; font-size: 11px;">{{ b.category.name|default:"General" }}</span>
+                    </div>
                 </div>
                 <div style="text-align: right;">
                     <span class="badge" style="background: {% if b.available_copies > 0 %}#dcfce7; color: #15803d;{% else %}#fee2e2; color: #b91c1c;{% endif %} font-weight: 700;">
-                        {{ b.available_copies }} / {{ b.total_copies }} available
+                        {{ b.available_copies }} / {{ b.total_copies }} {% if IS_URDU %}دستیاب{% else %}available{% endif %}
                     </span>
                 </div>
             </div>
             {% empty %}
-            <div style="text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px;">No books added to the catalog yet.</div>
+            <div style="text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px;">
+                {% if IS_URDU %}ابھی تک کیٹلاگ میں کوئی کتاب شامل نہیں کی گئی۔{% else %}No books added to the catalog yet.{% endif %}
+            </div>
             {% endfor %}
         </div>
     </div>
@@ -99,31 +127,47 @@
     <!-- Recent Issuances -->
     <div class="card" style="background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); padding: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
-            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0;">📖 Recent Book Issues</h3>
-            <a href="{% url 'library:issue_list' %}" style="font-size: 12.5px; color: var(--primary-color); font-weight: 600;">View Register →</a>
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0;">
+                📖 {% if IS_URDU %}کتب کے حالیہ اجرا{% else %}Recent Book Issues{% endif %}
+            </h3>
+            <a href="{% url 'library:issue_list' %}" style="font-size: 12.5px; color: var(--primary); font-weight: 600;">
+                {% if IS_URDU %}رجسٹر دیکھیں ←{% else %}View Register →{% endif %}
+            </a>
         </div>
         <div style="display: flex; flex-direction: column; gap: 12px;">
             {% for issue in recent_issues %}
             <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <div style="font-weight: 700; font-size: 13.5px; color: var(--text-main);">{{ issue.book.title }}</div>
-                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Student: {{ issue.student.get_full_name }}</div>
-                    <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">Due: {{ issue.due_date|date:"d M Y" }}</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                        {% if IS_URDU %}طالب علم:{% else %}Student:{% endif %} {{ issue.student.get_full_name }}
+                    </div>
+                    <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">
+                        {% if IS_URDU %}واپسی تاریخ:{% else %}Due:{% endif %} {{ issue.due_date|date:"d M Y" }}
+                    </div>
                 </div>
                 <div>
                     {% if issue.status == 'ISSUED' %}
                         {% if issue.is_overdue %}
-                        <span class="badge" style="background: #fee2e2; color: #b91c1c; font-weight: 700;">Overdue</span>
+                        <span class="badge" style="background: #fee2e2; color: #b91c1c; font-weight: 700;">
+                            {% if IS_URDU %}زائد المیعاد{% else %}Overdue{% endif %}
+                        </span>
                         {% else %}
-                        <span class="badge" style="background: #fef3c7; color: #d97706; font-weight: 700;">Issued</span>
+                        <span class="badge" style="background: #fef3c7; color: #d97706; font-weight: 700;">
+                            {% if IS_URDU %}جاری شدہ{% else %}Issued{% endif %}
+                        </span>
                         {% endif %}
                     {% else %}
-                        <span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 700;">Returned</span>
+                        <span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 700;">
+                            {% if IS_URDU %}واپس شدہ{% else %}Returned{% endif %}
+                        </span>
                     {% endif %}
                 </div>
             </div>
             {% empty %}
-            <div style="text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px;">No book issues recorded yet.</div>
+            <div style="text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px;">
+                {% if IS_URDU %}ابھی تک کسی کتاب کا اجرا ریکارڈ نہیں کیا گیا۔{% else %}No book issues recorded yet.{% endif %}
+            </div>
             {% endfor %}
         </div>
     </div>

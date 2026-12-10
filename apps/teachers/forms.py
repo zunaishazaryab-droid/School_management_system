@@ -194,16 +194,49 @@ class SalaryPaymentForm(forms.ModelForm):
 
 
 class StaffLeaveForm(forms.ModelForm):
+    no_of_days = forms.IntegerField(
+        required=False,
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control hrmis-input',
+            'readonly': 'readonly',
+            'id': 'id_no_of_days',
+            'placeholder': 'Auto-calculated'
+        })
+    )
+
     class Meta:
         model = StaffLeave
-        fields = ['teacher', 'leave_type', 'start_date', 'end_date', 'reason']
+        fields = ['teacher', 'leave_type', 'start_date', 'end_date', 'no_of_days', 'reason', 'report_back_date', 'attachment']
         widgets = {
-            'teacher': forms.Select(attrs={'class': 'form-control'}),
-            'leave_type': forms.Select(attrs={'class': 'form-control'}),
-            'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'end_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'reason': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'State reason for leave...'}),
+            'teacher': forms.Select(attrs={'class': 'form-control hrmis-input', 'id': 'id_teacher'}),
+            'leave_type': forms.Select(attrs={'class': 'form-control hrmis-input', 'id': 'id_leave_type'}),
+            'start_date': forms.DateInput(attrs={'class': 'form-control hrmis-input', 'type': 'date', 'id': 'id_start_date'}),
+            'end_date': forms.DateInput(attrs={'class': 'form-control hrmis-input', 'type': 'date', 'id': 'id_end_date'}),
+            'reason': forms.TextInput(attrs={'class': 'form-control hrmis-input', 'id': 'id_reason', 'placeholder': 'Enter Leave Purpose'}),
+            'report_back_date': forms.DateInput(attrs={'class': 'form-control hrmis-input', 'type': 'date', 'id': 'id_report_back_date'}),
+            'attachment': forms.ClearableFileInput(attrs={'class': 'form-control hrmis-input-file', 'id': 'id_attachment', 'accept': '.pdf,.jpg,.jpeg,.png,.doc,.docx'}),
         }
+
+    def clean_attachment(self):
+        file = self.cleaned_data.get('attachment')
+        if file:
+            max_size_kb = 900
+            if file.size > max_size_kb * 1024:
+                raise forms.ValidationError(f"Attachment file size must not exceed {max_size_kb} KB. Current size: {file.size // 1024} KB.")
+        return file
+
+    def clean(self):
+        cleaned_data = super().clean()
+        start = cleaned_data.get('start_date')
+        end = cleaned_data.get('end_date')
+        if start and end:
+            if end < start:
+                self.add_error('end_date', "End date cannot be earlier than start date.")
+            else:
+                days = (end - start).days + 1
+                cleaned_data['no_of_days'] = days
+        return cleaned_data
+
 
 
 class TeacherPerformanceForm(forms.ModelForm):

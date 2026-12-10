@@ -1,23 +1,29 @@
 {% extends 'base/base.html' %}
 
-{% block title %}Notice Board & Circulars - School ERP{% endblock %}
+{% block title %}
+{% if IS_URDU %}نوٹس بورڈ اور سرکلرز - اسکول ERP{% else %}Notice Board & Circulars - School ERP{% endif %}
+{% endblock %}
 
 {% block content %}
-<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
     <div>
-        <h1 class="page-title">📢 Notice Board & Circulars</h1>
-        <p class="page-subtitle">School-wide official announcements, parent circulars, exam schedules, and staff notices</p>
+        <h1 class="page-title">
+            {% if IS_URDU %}📢 نوٹس بورڈ اور سرکلرز{% else %}📢 Notice Board & Circulars{% endif %}
+        </h1>
+        <p class="page-subtitle">
+            {% if IS_URDU %}اسکول کے سرکاری اعلانات، والدین کے سرکلرز، امتحانی شیڈول اور عملہ کے نوٹس{% else %}School-wide official announcements, parent circulars, exam schedules, and staff notices{% endif %}
+        </p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{% url 'communication:broadcast_center' %}" class="btn btn-outline" style="color: #2563eb; border-color: #93c5fd;">
-            💬 Parent Broadcast Center
+            💬 {% if IS_URDU %}والدین براڈکاسٹ سینٹر{% else %}Parent Broadcast Center{% endif %}
         </a>
         <a href="{% url 'communication:template_list' %}" class="btn btn-outline">
-            📋 Message Templates
+            📋 {% if IS_URDU %}میسج ٹیمپلیٹس{% else %}Message Templates{% endif %}
         </a>
         {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
         <a href="{% url 'communication:announcement_create' %}" class="btn btn-primary">
-            + Post New Circular
+            + {% if IS_URDU %}نیا سرکلر جاری کریں{% else %}Post New Circular{% endif %}
         </a>
         {% endif %}
     </div>
@@ -28,22 +34,22 @@
     <div class="kpi-card">
         <div class="kpi-icon" style="background: var(--primary-light); color: var(--primary);">📢</div>
         <div class="kpi-info">
-            <span class="kpi-label">Active Notices</span>
+            <span class="kpi-label">{% if IS_URDU %}فعال نوٹسز{% else %}Active Notices{% endif %}</span>
             <span class="kpi-value">{{ total_active }}</span>
         </div>
     </div>
     <div class="kpi-card">
         <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);">🚨</div>
         <div class="kpi-info">
-            <span class="kpi-label">Urgent Alerts</span>
-            <span class="kpi-value">{{ announcements|length }} Listed</span>
+            <span class="kpi-label">{% if IS_URDU %}ہنگامی الرٹس{% else %}Urgent Alerts{% endif %}</span>
+            <span class="kpi-value">{% if IS_URDU %}{{ announcements|length }} درج ہیں{% else %}{{ announcements|length }} Listed{% endif %}</span>
         </div>
     </div>
     <div class="kpi-card">
         <div class="kpi-icon" style="background: var(--success-light); color: var(--success);">👥</div>
         <div class="kpi-info">
-            <span class="kpi-label">Target Audience</span>
-            <span class="kpi-value">Students & Staff</span>
+            <span class="kpi-label">{% if IS_URDU %}ہدف مخاطبین{% else %}Target Audience{% endif %}</span>
+            <span class="kpi-value">{% if IS_URDU %}طلبہ و عملہ{% else %}Students & Staff{% endif %}</span>
         </div>
     </div>
 </div>
@@ -52,32 +58,52 @@
 <div class="card" style="margin-bottom: 20px;">
     <div class="card-body" style="padding: 16px;">
         <form method="GET" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-            <input type="text" name="q" value="{{ query }}" placeholder="Search notices by title, content..." class="form-control" style="flex: 1; min-width: 200px;">
+            <input type="text" name="q" value="{{ query }}" placeholder="{% if IS_URDU %}عنوان یا مواد سے نوٹس تلاش کریں...{% else %}Search notices by title, content...{% endif %}" class="form-control" style="flex: 1; min-width: 200px;">
             
             <select name="audience" class="form-control" style="width: auto;">
-                <option value="">-- All Audiences --</option>
+                <option value="">{% if IS_URDU %}-- تمام مخاطبین --{% else %}-- All Audiences --{% endif %}</option>
                 {% for code, label in audiences %}
-                <option value="{{ code }}" {% if audience_filter == code %}selected{% endif %}>{{ label }}</option>
+                <option value="{{ code }}" {% if audience_filter == code %}selected{% endif %}>
+                    {% if IS_URDU %}
+                        {% if code == 'ALL' %}سب کے لیے (عمومی)
+                        {% elif code == 'STUDENTS' %}صرف طلبہ
+                        {% elif code == 'TEACHERS' %}صرف اساتذہ
+                        {% elif code == 'PARENTS' %}صرف والدین
+                        {% elif code == 'STAFF' %}صرف اسٹاف
+                        {% else %}{{ label }}{% endif %}
+                    {% else %}
+                        {{ label }}
+                    {% endif %}
+                </option>
                 {% endfor %}
             </select>
 
             <select name="priority" class="form-control" style="width: auto;">
-                <option value="">-- All Priorities --</option>
+                <option value="">{% if IS_URDU %}-- تمام ترجیحات --{% else %}-- All Priorities --{% endif %}</option>
                 {% for code, label in priorities %}
-                <option value="{{ code }}" {% if priority_filter == code %}selected{% endif %}>{{ label }}</option>
+                <option value="{{ code }}" {% if priority_filter == code %}selected{% endif %}>
+                    {% if IS_URDU %}
+                        {% if code == 'NORMAL' %}عام
+                        {% elif code == 'IMPORTANT' %}اہم
+                        {% elif code == 'URGENT' %}انتہائی ضروری
+                        {% else %}{{ label }}{% endif %}
+                    {% else %}
+                        {{ label }}
+                    {% endif %}
+                </option>
                 {% endfor %}
             </select>
 
             <select name="status" class="form-control" style="width: auto;">
-                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Notices</option>
-                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Records</option>
-                <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Drafts</option>
-                <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired Notices</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>{% if IS_URDU %}فعال نوٹسز{% else %}Active Notices{% endif %}</option>
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>{% if IS_URDU %}تمام ریکارڈز{% else %}All Records{% endif %}</option>
+                <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>{% if IS_URDU %}ڈرافٹس{% else %}Drafts{% endif %}</option>
+                <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>{% if IS_URDU %}منسوخ شدہ نوٹسز{% else %}Expired Notices{% endif %}</option>
             </select>
 
-            <button type="submit" class="btn btn-primary">Filter</button>
+            <button type="submit" class="btn btn-primary">{% if IS_URDU %}فلٹر{% else %}Filter{% endif %}</button>
             {% if query or audience_filter or priority_filter or status_filter != 'active' %}
-            <a href="{% url 'communication:announcement_list' %}" class="btn btn-outline">Clear</a>
+            <a href="{% url 'communication:announcement_list' %}" class="btn btn-outline">{% if IS_URDU %}ختم کریں{% else %}Clear{% endif %}</a>
             {% endif %}
         </form>
     </div>
@@ -90,7 +116,13 @@
         <div class="card-body">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 8px;">
                 <span class="role-badge" style="font-size: 11px; font-weight: 700; background: {% if ann.priority == 'URGENT' %}#fee2e2; color: #b91c1c;{% elif ann.priority == 'IMPORTANT' %}#fef3c7; color: #b45309;{% else %}#eff6ff; color: #1d4ed8;{% endif %}">
-                    {% if ann.priority == 'URGENT' %}🚨 URGENT ALERT{% elif ann.priority == 'IMPORTANT' %}⚠️ IMPORTANT{% else %}📢 NOTICE{% endif %}
+                    {% if IS_URDU %}
+                        {% if ann.priority == 'URGENT' %}🚨 ہنگامی الرٹ
+                        {% elif ann.priority == 'IMPORTANT' %}⚠️ اہم نوٹس
+                        {% else %}📢 سرکلر{% endif %}
+                    {% else %}
+                        {% if ann.priority == 'URGENT' %}🚨 URGENT ALERT{% elif ann.priority == 'IMPORTANT' %}⚠️ IMPORTANT{% else %}📢 NOTICE{% endif %}
+                    {% endif %}
                 </span>
                 <span style="font-size: 12px; color: var(--text-light);">
                     📅 {{ ann.publish_date }}
@@ -109,7 +141,7 @@
 
             <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; margin-bottom: 14px;">
                 <span style="background: #f1f5f9; padding: 3px 8px; border-radius: 4px; color: var(--text-muted);">
-                    👥 {{ ann.get_audience_display }}
+                    👥 {% if IS_URDU %}مخاطب:{% else %}Audience:{% endif %} {{ ann.get_audience_display }}
                 </span>
                 {% if ann.target_class %}
                 <span style="background: #e0f2fe; padding: 3px 8px; border-radius: 4px; color: #0369a1; font-weight: 600;">
@@ -118,7 +150,7 @@
                 {% endif %}
                 {% if ann.attachment %}
                 <span style="background: #f0fdf4; padding: 3px 8px; border-radius: 4px; color: #15803d; font-weight: 600;">
-                    📎 Attachment Included
+                    📎 {% if IS_URDU %}منسلک فائل موجود ہے{% else %}Attachment Included{% endif %}
                 </span>
                 {% endif %}
             </div>
@@ -126,11 +158,11 @@
 
         <div class="card-footer" style="background: #f8fafc; border-top: 1px solid var(--card-border); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 11.5px; color: var(--text-light);">
-                By: {{ ann.author.get_full_name|default:"Administration" }}
+                {% if IS_URDU %}منجانب:{% else %}By:{% endif %} {{ ann.author.get_full_name|default:"انتظامیہ" }}
             </span>
             <div style="display: flex; gap: 6px;">
                 <a href="{% url 'communication:announcement_detail' ann.pk %}" class="btn btn-sm btn-primary" style="padding: 4px 10px; font-size: 12px;">
-                    Read Details →
+                    {% if IS_URDU %}تفصیلات پڑھیں ←{% else %}Read Details →{% endif %}
                 </a>
                 {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
                 <a href="{% url 'communication:announcement_edit' ann.pk %}" class="btn btn-sm btn-outline" style="padding: 4px 8px; font-size: 12px;">
@@ -143,13 +175,15 @@
     {% empty %}
     <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 48px 20px;">
         <div style="font-size: 40px; margin-bottom: 12px;">📢</div>
-        <h3 style="font-size: 17px; margin-bottom: 6px; color: var(--text-dark);">No Circulars Found</h3>
+        <h3 style="font-size: 17px; margin-bottom: 6px; color: var(--text-dark);">
+            {% if IS_URDU %}کوئی سرکلر نہیں ملا{% else %}No Circulars Found{% endif %}
+        </h3>
         <p style="font-size: 13.5px; color: var(--text-muted); max-width: 420px; margin: 0 auto 16px;">
-            There are no notices matching your current search and filter criteria.
+            {% if IS_URDU %}آپ کے منتخب کردہ معیار کے مطابق کوئی نوٹس موجود نہیں ہے۔{% else %}There are no notices matching your current search and filter criteria.{% endif %}
         </p>
         {% if request.user.is_admin or request.user.is_principal or request.user.is_coordinator %}
         <a href="{% url 'communication:announcement_create' %}" class="btn btn-primary">
-            + Post First Circular
+            + {% if IS_URDU %}پہلا سرکلر جاری کریں{% else %}Post First Circular{% endif %}
         </a>
         {% endif %}
     </div>

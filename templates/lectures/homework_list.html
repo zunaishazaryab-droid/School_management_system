@@ -1,20 +1,26 @@
 {% extends 'base/base.html' %}
 
-{% block title %}Homework & Class Diary | {{ school_settings.school_name }}{% endblock %}
+{% block title %}
+{% if IS_URDU %}ہوم ورک اور کلاس ڈائری | {{ school_settings.school_name }}{% else %}Homework & Class Diary | {{ school_settings.school_name }}{% endif %}
+{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
     <div>
-        <h1 class="page-title">Homework & Class Diary</h1>
-        <p class="page-subtitle">View daily homework assignments by class and section, due dates, and student task tracking.</p>
+        <h1 class="page-title">
+            {% if IS_URDU %}ہوم ورک اور کلاس ڈائری{% else %}Homework & Class Diary{% endif %}
+        </h1>
+        <p class="page-subtitle">
+            {% if IS_URDU %}کلاس اور سیکشن کے مطابق روزانہ ہوم ورک، آخری تاریخ اور طلبہ کی پیش رفت دیکھیں{% else %}View daily homework assignments by class and section, due dates, and student task tracking.{% endif %}
+        </p>
     </div>
     {% if not request.user.is_student %}
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{% url 'lectures:lecture_list' %}" class="btn btn-outline">
-            📖 Lecture Logs
+            📖 {% if IS_URDU %}لیکچر لاگز{% else %}Lecture Logs{% endif %}
         </a>
         <a href="{% url 'lectures:homework_add' %}" class="btn btn-primary">
-            ➕ Assign New Homework
+            ➕ {% if IS_URDU %}نیا ہوم ورک تفویض کریں{% else %}Assign New Homework{% endif %}
         </a>
     </div>
     {% endif %}
@@ -23,17 +29,21 @@
 {% if not request.user.is_student %}
 <div class="card" style="margin-bottom: 20px;">
     <div class="card-body" style="padding: 16px 20px;">
-        <form method="GET" style="display: flex; gap: 14px; align-items: flex-end;">
-            <div style="flex: 1; max-width: 250px;">
-                <label class="form-label">Filter by Class</label>
+        <form method="GET" style="display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px; max-width: 280px;">
+                <label class="form-label" style="font-weight: 600;">
+                    {% if IS_URDU %}کلاس کے لحاظ سے فلٹر کریں{% else %}Filter by Class{% endif %}
+                </label>
                 <select name="class_id" class="form-control" onchange="this.form.submit()">
-                    <option value="">All Classes</option>
+                    <option value="">{% if IS_URDU %}تمام کلاسز{% else %}All Classes{% endif %}</option>
                     {% for c in classes %}
                     <option value="{{ c.id }}" {% if request.GET.class_id == c.id|stringformat:"i" %}selected{% endif %}>{{ c.name }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <a href="{% url 'lectures:homework_list' %}" class="btn btn-outline btn-sm">Reset</a>
+            <a href="{% url 'lectures:homework_list' %}" class="btn btn-outline btn-sm">
+                {% if IS_URDU %}ری سیٹ{% else %}Reset{% endif %}
+            </a>
         </form>
     </div>
 </div>
@@ -42,32 +52,112 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
     {% for hw in homeworks %}
     <div class="card" style="margin-bottom: 0;">
-        <div class="card-header" style="background: #f8fafc;">
+        <div class="card-header" style="background: #f8fafc; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
             <div>
                 <strong style="font-size: 15px; color: var(--text-main);">{{ hw.title }}</strong>
                 <div style="font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 2px;">
-                    {{ hw.class_room.name }} (Sec {{ hw.section.name }}) • {{ hw.subject.name }}
+                    {{ hw.class_room.name }} ({% if IS_URDU %}سیکشن{% else %}Sec{% endif %} {{ hw.section.name }}) • {{ hw.subject.name }}
                 </div>
             </div>
-            <span class="role-badge" style="background: var(--primary-light);">{{ hw.status }}</span>
+            <span class="role-badge" style="background: var(--primary-light);">
+                {% if IS_URDU %}
+                    {% if hw.status == 'ACTIVE' %}فعال
+                    {% elif hw.status == 'SUBMITTED' %}جمع شدہ
+                    {% elif hw.status == 'EVALUATED' %}جانچ شدہ
+                    {% elif hw.status == 'CANCELLED' %}منسوخ
+                    {% else %}{{ hw.status }}{% endif %}
+                {% else %}
+                    {{ hw.status }}
+                {% endif %}
+            </span>
         </div>
         <div class="card-body">
+            {% if hw.diary_photo_url %}
+            <div style="margin-bottom: 12px; border-radius: 8px; overflow: hidden; border: 1px solid #cbd5e1; background: #0f172a; position: relative;">
+                <img src="{{ hw.diary_photo_url }}" alt="Diary Photo" style="width: 100%; height: 190px; object-fit: cover; cursor: pointer; display: block; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'" onclick="openImageModal('{{ hw.diary_photo_url }}', '{{ hw.title|escapejs }}')">
+                <button type="button" onclick="openImageModal('{{ hw.diary_photo_url }}', '{{ hw.title|escapejs }}')" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.85); color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; backdrop-filter: blur(4px); box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                    📸 {% if IS_URDU %}بڑی تصویر دیکھیں{% else %}View Full Photo{% endif %}
+                </button>
+            </div>
+            {% endif %}
+
+            {% if hw.description %}
             <p style="font-size: 13.5px; color: var(--text-main); line-height: 1.5; margin-bottom: 14px;">
                 {{ hw.description }}
             </p>
-            <div style="font-size: 12px; color: var(--text-muted); border-top: 1px solid #f1f5f9; padding-top: 10px; display: flex; justify-content: space-between;">
-                <span>Assigned: <strong>{{ hw.assigned_date }}</strong></span>
-                <span style="color: var(--danger); font-weight: 600;">Due: {{ hw.due_date }}</span>
+            {% endif %}
+
+            {% if hw.attachment and not hw.diary_photo_url %}
+            <div style="margin-bottom: 10px;">
+                <a href="{{ hw.attachment.url }}" target="_blank" style="font-size: 12px; color: #2563eb; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                    📎 {% if IS_URDU %}ورک شیٹ ڈاؤن لوڈ کریں{% else %}Download Attached File{% endif %}
+                </a>
             </div>
-            <div style="font-size: 11.5px; color: var(--text-light); margin-top: 6px;">
-                Teacher: {{ hw.teacher.get_full_name|default:hw.teacher.username }}
+            {% endif %}
+
+            <div style="font-size: 12px; color: var(--text-muted); border-top: 1px solid #f1f5f9; padding-top: 10px; display: flex; justify-content: space-between;">
+                <span>{% if IS_URDU %}تاریخ تفویض:{% else %}Assigned:{% endif %} <strong>{{ hw.assigned_date }}</strong></span>
+                <span style="color: var(--danger); font-weight: 600;">{% if IS_URDU %}آخری تاریخ:{% else %}Due:{% endif %} {{ hw.due_date }}</span>
+            </div>
+            <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 11.5px; color: var(--text-light);">
+                    {% if IS_URDU %}استاد:{% else %}Teacher:{% endif %} {{ hw.teacher.get_full_name|default:hw.teacher.username }}
+                </span>
+                <a href="{% url 'lectures:homework_detail' hw.pk %}" class="btn btn-sm btn-outline" style="font-size: 11.5px; padding: 4px 10px; border-radius: 6px;">
+                    {% if IS_URDU %}تفصیلات{% else %}Details{% endif %} ➔
+                </a>
             </div>
         </div>
     </div>
     {% empty %}
     <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
-        <p style="color: var(--text-muted);">No homework records found. Click "Assign New Homework" to add diary tasks.</p>
+        <p style="color: var(--text-muted);">
+            {% if IS_URDU %}کوئی ہوم ورک ریکارڈ نہیں ملا۔ نیا ہوم ورک شامل کرنے کے لیے بٹن دبائیں۔{% else %}No homework records found. Click "Assign New Homework" to add diary tasks.{% endif %}
+        </p>
     </div>
     {% endfor %}
 </div>
+
+<!-- Fullscreen Lightbox Modal for Diary Photo -->
+<div id="imageLightboxModal" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.92); align-items: center; justify-content: center; padding: 20px;" onclick="closeImageModal()">
+    <div style="position: relative; max-width: 95vw; max-height: 95vh; display: flex; flex-direction: column; align-items: center;" onclick="event.stopPropagation()">
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 10px; color: #fff;">
+            <h3 id="lightboxTitle" style="font-size: 16px; font-weight: 700; margin: 0; color: #f8fafc;"></h3>
+            <button type="button" onclick="closeImageModal()" style="background: rgba(255,255,255,0.2); border: none; color: #fff; font-size: 20px; font-weight: 700; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                ✕
+            </button>
+        </div>
+        <img id="lightboxImg" src="" alt="Full Diary Photo" style="max-width: 90vw; max-height: 82vh; border-radius: 10px; object-fit: contain; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.15);">
+        <div style="margin-top: 12px;">
+            <a id="lightboxDownloadBtn" href="" target="_blank" download class="btn btn-primary btn-sm" style="padding: 6px 18px; font-size: 12.5px; border-radius: 8px;">
+                ⬇️ اصل تصویر ڈاؤن لوڈ کریں (Download Original)
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openImageModal(imgUrl, title) {
+    var modal = document.getElementById('imageLightboxModal');
+    var img   = document.getElementById('lightboxImg');
+    var titleEl = document.getElementById('lightboxTitle');
+    var dlBtn = document.getElementById('lightboxDownloadBtn');
+    
+    img.src = imgUrl;
+    titleEl.textContent = title || 'ڈائری تصویر (Diary Photo)';
+    dlBtn.href = imgUrl;
+    modal.style.display = 'flex';
+}
+
+function closeImageModal() {
+    document.getElementById('imageLightboxModal').style.display = 'none';
+}
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeImageModal();
+});
+</script>
 {% endblock %}

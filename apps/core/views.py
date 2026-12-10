@@ -503,3 +503,30 @@ def badge_scanner_view(request):
         'page_title': 'Security Gatekeeper QR & Barcode Scanner'
     })
 
+
+def switch_language_view(request, lang_code):
+    """
+    Switch active language between Urdu ('ur') and English ('en').
+    Sets session and cookie, then safely redirects back.
+    """
+    from django.utils import translation
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    if lang_code not in ['en', 'ur']:
+        lang_code = 'en'
+
+    translation.activate(lang_code)
+    request.session[settings.LANGUAGE_COOKIE_NAME] = lang_code
+    request.session['django_language'] = lang_code
+    request.LANGUAGE_CODE = lang_code
+
+    next_url = request.GET.get('next') or request.POST.get('next') or request.META.get('HTTP_REFERER') or '/'
+    if not url_has_allowed_host_and_scheme(url=next_url, allowed_hosts={request.get_host()}):
+        next_url = '/'
+
+    response = redirect(next_url)
+    response.set_cookie(settings.LANGUAGE_COOKIE_NAME, lang_code, max_age=365 * 24 * 60 * 60, path='/', samesite='Lax')
+    response.set_cookie('django_language', lang_code, max_age=365 * 24 * 60 * 60, path='/', samesite='Lax')
+    return response
+
+

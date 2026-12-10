@@ -1,11 +1,12 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
-{% block title %}Examinations & Assessment Plan - School ERP{% endblock %}
+{% block title %}
+{% if IS_URDU %}امتحانات اور تشخیصی منصوبہ - اسکول ERP{% else %}Examinations & Assessment Plan - School ERP{% endif %}
+{% endblock %}
 
 {% block content %}
 <style>
-    /* Clean, Professional & Modern English Design */
     .exam-header-box {
         background: var(--bg-card);
         border: 1px solid var(--border-color);
@@ -97,7 +98,7 @@
     .exam-table {
         width: 100%;
         border-collapse: collapse;
-        text-align: left;
+        text-align: {% if IS_URDU %}right{% else %}left{% endif %};
     }
     .exam-table th {
         background: var(--bg-surface, #f8fafc);
@@ -132,18 +133,18 @@
 <div class="exam-header-box">
     <div>
         <h1 style="font-size: 22px; font-weight: 800; color: var(--text-main); margin: 0 0 4px 0;">
-            📝 Examination & Assessment Management
+            📝 {% if IS_URDU %}امتحانات و تعلیمی تشخیص کا انتظام{% else %}Examination & Assessment Management{% endif %}
         </h1>
         <p style="font-size: 13.5px; color: var(--text-muted); margin: 0;">
-            Yearly academic plan: Weekly Tests, Monthly Assessments, 1st Term, 2nd Term, and Final Annual Exams.
+            {% if IS_URDU %}سالانہ تعلیمی منصوبہ: ہفتہ وار ٹیسٹ، ماہانہ اسیسمنٹ، پہلا ٹرم، دوسرا ٹرم اور فائنل سالانہ امتحانات۔{% else %}Yearly academic plan: Weekly Tests, Monthly Assessments, 1st Term, 2nd Term, and Final Annual Exams.{% endif %}
         </p>
     </div>
-    <div style="display: flex; gap: 10px; align-items: center;">
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         <a href="{% url 'examinations:grade_scales' %}" class="btn btn-outline" style="font-size: 13px; padding: 8px 14px;">
-            📊 Grading Scales
+            📊 {% if IS_URDU %}گریڈنگ اسکیلز{% else %}Grading Scales{% endif %}
         </a>
         <a href="{% url 'examinations:exam_create' %}" class="btn btn-primary" style="font-size: 13px; font-weight: 700; padding: 8px 18px;">
-            ➕ Create Test / Exam
+            ➕ {% if IS_URDU %}نیا ٹیسٹ / امتحان بنائیں{% else %}Create Test / Exam{% endif %}
         </a>
     </div>
 </div>
@@ -155,7 +156,9 @@
             📋
         </div>
         <div>
-            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Assessments</div>
+            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}کل امتحانات و ٹیسٹ{% else %}Total Assessments{% endif %}
+            </div>
             <div style="font-size: 20px; font-weight: 800; color: var(--text-main);">{{ total_exams_count }}</div>
         </div>
     </div>
@@ -165,7 +168,9 @@
             📅
         </div>
         <div>
-            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Weekly Tests</div>
+            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}ہفتہ وار ٹیسٹ{% else %}Weekly Tests{% endif %}
+            </div>
             <div style="font-size: 20px; font-weight: 800; color: #166534;">{{ weekly_count }}</div>
         </div>
     </div>
@@ -175,7 +180,9 @@
             🗓️
         </div>
         <div>
-            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Monthly Tests</div>
+            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}ماہانہ ٹیسٹ{% else %}Monthly Tests{% endif %}
+            </div>
             <div style="font-size: 20px; font-weight: 800; color: #92400e;">{{ monthly_count }}</div>
         </div>
     </div>
@@ -185,7 +192,9 @@
             🏆
         </div>
         <div>
-            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Term Exams</div>
+            <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                {% if IS_URDU %}ٹرم امتحانات{% else %}Term Exams{% endif %}
+            </div>
             <div style="font-size: 20px; font-weight: 800; color: #7e22ce;">{{ term_count }}</div>
         </div>
     </div>
@@ -193,43 +202,45 @@
 
 <!-- Segmented Tabs & Filters -->
 <div class="filter-panel">
-    <!-- Clean Category Tabs in English -->
+    <!-- Category Tabs -->
     <div class="tab-nav">
         <a href="{% url 'examinations:exam_list' %}{% if academic_year_id %}?academic_year={{ academic_year_id }}{% endif %}" class="tab-link {% if not exam_type %}active{% endif %}">
-            All Assessments
+            {% if IS_URDU %}تمام امتحانات{% else %}All Assessments{% endif %}
         </a>
         <a href="{% url 'examinations:exam_list' %}?exam_type=WEEKLY_TEST{% if academic_year_id %}&academic_year={{ academic_year_id }}{% endif %}" class="tab-link {% if exam_type == 'WEEKLY_TEST' %}active{% endif %}">
-            Weekly Tests
+            {% if IS_URDU %}ہفتہ وار ٹیسٹ{% else %}Weekly Tests{% endif %}
         </a>
         <a href="{% url 'examinations:exam_list' %}?exam_type=MONTHLY_TEST{% if academic_year_id %}&academic_year={{ academic_year_id }}{% endif %}" class="tab-link {% if exam_type == 'MONTHLY_TEST' %}active{% endif %}">
-            Monthly Tests
+            {% if IS_URDU %}ماہانہ ٹیسٹ{% else %}Monthly Tests{% endif %}
         </a>
         <a href="{% url 'examinations:exam_list' %}?exam_type=FIRST_TERM{% if academic_year_id %}&academic_year={{ academic_year_id }}{% endif %}" class="tab-link {% if exam_type == 'FIRST_TERM' %}active{% endif %}">
-            1st Term
+            {% if IS_URDU %}پہلا ٹرم{% else %}1st Term{% endif %}
         </a>
         <a href="{% url 'examinations:exam_list' %}?exam_type=SECOND_TERM{% if academic_year_id %}&academic_year={{ academic_year_id }}{% endif %}" class="tab-link {% if exam_type == 'SECOND_TERM' or exam_type == 'MID_TERM' %}active{% endif %}">
-            2nd Term / Mid-Term
+            {% if IS_URDU %}دوسرا ٹرم / مڈ ٹرم{% else %}2nd Term / Mid-Term{% endif %}
         </a>
         <a href="{% url 'examinations:exam_list' %}?exam_type=FINAL_TERM{% if academic_year_id %}&academic_year={{ academic_year_id }}{% endif %}" class="tab-link {% if exam_type == 'FINAL_TERM' %}active{% endif %}">
-            Final Annual Exam
+            {% if IS_URDU %}سالانہ امتحان{% else %}Final Annual Exam{% endif %}
         </a>
     </div>
 
     <!-- Academic Session Filter -->
-    <form method="GET" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+    <form method="GET" style="display: flex; gap: 8px; align-items: center; margin: 0; flex-wrap: wrap;">
         {% if exam_type %}
         <input type="hidden" name="exam_type" value="{{ exam_type }}">
         {% endif %}
-        <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Session:</span>
+        <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">
+            {% if IS_URDU %}تعلیمی سال:{% else %}Session:{% endif %}
+        </span>
         <select name="academic_year" class="form-control" onchange="this.form.submit()" style="padding: 6px 12px; font-size: 13px; height: auto; border-radius: 6px; min-width: 170px;">
-            <option value="">All Sessions</option>
+            <option value="">{% if IS_URDU %}تمام سیشنز{% else %}All Sessions{% endif %}</option>
             {% for y in academic_years %}
             <option value="{{ y.id }}" {% if academic_year_id == y.id|stringformat:"i" %}selected{% endif %}>{{ y.name }}</option>
             {% endfor %}
         </select>
         {% if academic_year_id or exam_type %}
         <a href="{% url 'examinations:exam_list' %}" class="btn btn-sm btn-outline" style="padding: 5px 10px; font-size: 12px;" title="Reset filters">
-            Reset
+            {% if IS_URDU %}ری سیٹ{% else %}Reset{% endif %}
         </a>
         {% endif %}
     </form>
@@ -239,10 +250,10 @@
 <div class="exam-data-card">
     <div style="padding: 14px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: var(--bg-card);">
         <div style="font-weight: 700; font-size: 14.5px; color: var(--text-main);">
-            📋 Examination & Test Roster
+            📋 {% if IS_URDU %}امتحانات اور ٹیسٹ فہرست{% else %}Examination & Test Roster{% endif %}
         </div>
         <span class="badge" style="background: var(--bg-surface); color: var(--text-muted); font-size: 12px; font-weight: 600;">
-            {{ filtered_count }} Records
+            {% if IS_URDU %}{{ filtered_count }} ریکارڈز{% else %}{{ filtered_count }} Records{% endif %}
         </span>
     </div>
 
@@ -250,13 +261,13 @@
         <table class="exam-table">
             <thead>
                 <tr>
-                    <th style="width: 28%;">Test / Exam Title</th>
-                    <th style="width: 15%;">Category</th>
-                    <th style="width: 15%;">Date Period</th>
-                    <th style="width: 10%; text-align: center;">Papers</th>
-                    <th style="width: 12%; text-align: center;">Results</th>
-                    <th style="width: 10%; text-align: center;">Status</th>
-                    <th style="width: 10%; text-align: right;">Actions</th>
+                    <th style="width: 28%;">{% if IS_URDU %}عنوان امتحان / ٹیسٹ{% else %}Test / Exam Title{% endif %}</th>
+                    <th style="width: 15%;">{% if IS_URDU %}زمرہ{% else %}Category{% endif %}</th>
+                    <th style="width: 15%;">{% if IS_URDU %}تاریخ / دورانیہ{% else %}Date Period{% endif %}</th>
+                    <th style="width: 10%; text-align: center;">{% if IS_URDU %}پرچہ جات{% else %}Papers{% endif %}</th>
+                    <th style="width: 12%; text-align: center;">{% if IS_URDU %}نتائج{% else %}Results{% endif %}</th>
+                    <th style="width: 10%; text-align: center;">{% if IS_URDU %}صورتحال{% else %}Status{% endif %}</th>
+                    <th style="width: 10%; text-align: center;">{% if IS_URDU %}اقدامات{% else %}Actions{% endif %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -268,22 +279,32 @@
                             {{ ex.title }}
                         </a>
                         <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-                            Session: {{ ex.academic_year.name }}
+                            {% if IS_URDU %}سیشن:{% else %}Session:{% endif %} {{ ex.academic_year.name }}
                         </div>
                     </td>
 
                     <!-- Category Badge -->
                     <td>
                         {% if ex.exam_type == 'WEEKLY_TEST' %}
-                            <span class="badge" style="background: #dcfce7; color: #166534; font-weight: 700; font-size: 11.5px;">Weekly Test</span>
+                            <span class="badge" style="background: #dcfce7; color: #166534; font-weight: 700; font-size: 11.5px;">
+                                {% if IS_URDU %}ہفتہ وار ٹیسٹ{% else %}Weekly Test{% endif %}
+                            </span>
                         {% elif ex.exam_type == 'MONTHLY_TEST' %}
-                            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 11.5px;">Monthly Test</span>
+                            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 11.5px;">
+                                {% if IS_URDU %}ماہانہ ٹیسٹ{% else %}Monthly Test{% endif %}
+                            </span>
                         {% elif ex.exam_type == 'FIRST_TERM' %}
-                            <span class="badge" style="background: #fef3c7; color: #92400e; font-weight: 700; font-size: 11.5px;">1st Term</span>
+                            <span class="badge" style="background: #fef3c7; color: #92400e; font-weight: 700; font-size: 11.5px;">
+                                {% if IS_URDU %}پہلا ٹرم{% else %}1st Term{% endif %}
+                            </span>
                         {% elif ex.exam_type == 'SECOND_TERM' or ex.exam_type == 'MID_TERM' %}
-                            <span class="badge" style="background: #f3e8ff; color: #6b21a8; font-weight: 700; font-size: 11.5px;">2nd Term</span>
+                            <span class="badge" style="background: #f3e8ff; color: #6b21a8; font-weight: 700; font-size: 11.5px;">
+                                {% if IS_URDU %}دوسرا ٹرم{% else %}2nd Term{% endif %}
+                            </span>
                         {% elif ex.exam_type == 'FINAL_TERM' %}
-                            <span class="badge" style="background: #ffe4e6; color: #9f1239; font-weight: 700; font-size: 11.5px;">Final Annual</span>
+                            <span class="badge" style="background: #ffe4e6; color: #9f1239; font-weight: 700; font-size: 11.5px;">
+                                {% if IS_URDU %}سالانہ امتحان{% else %}Final Annual{% endif %}
+                            </span>
                         {% else %}
                             <span class="badge" style="background: #f1f5f9; color: var(--text-muted); font-weight: 600; font-size: 11.5px;">{{ ex.get_exam_type_display }}</span>
                         {% endif %}
@@ -292,46 +313,56 @@
                     <!-- Dates -->
                     <td style="color: var(--text-main); font-size: 13px;">
                         <div>{{ ex.start_date|date:"d M Y" }}</div>
-                        <div style="font-size: 11.5px; color: var(--text-muted);">to {{ ex.end_date|date:"d M Y" }}</div>
+                        <div style="font-size: 11.5px; color: var(--text-muted);">
+                            {% if IS_URDU %}تا {{ ex.end_date|date:"d M Y" }}{% else %}to {{ ex.end_date|date:"d M Y" }}{% endif %}
+                        </div>
                     </td>
 
                     <!-- Papers Count -->
                     <td style="text-align: center;">
                         <span class="badge" style="background: #f1f5f9; color: var(--text-main); font-weight: 700; font-size: 12px;">
-                            {{ ex.total_papers }} Papers
+                            {% if IS_URDU %}{{ ex.total_papers }} پرچے{% else %}{{ ex.total_papers }} Papers{% endif %}
                         </span>
                     </td>
 
                     <!-- Results Count -->
                     <td style="text-align: center;">
                         {% if ex.total_results > 0 %}
-                            <span style="font-weight: 800; color: #166534; font-size: 13px;">{{ ex.total_results }} Students</span>
+                            <span style="font-weight: 800; color: #166534; font-size: 13px;">
+                                {% if IS_URDU %}{{ ex.total_results }} طلبہ{% else %}{{ ex.total_results }} Students{% endif %}
+                            </span>
                         {% else %}
-                            <span style="color: var(--text-muted); font-size: 12px;">Pending</span>
+                            <span style="color: var(--text-muted); font-size: 12px;">
+                                {% if IS_URDU %}زیر التواء{% else %}Pending{% endif %}
+                            </span>
                         {% endif %}
                     </td>
 
                     <!-- Portal Status -->
                     <td style="text-align: center;">
                         {% if ex.is_published %}
-                            <span class="badge" style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700;">Live (Published)</span>
+                            <span class="badge" style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700;">
+                                {% if IS_URDU %}شائع شدہ (فعال){% else %}Live (Published){% endif %}
+                            </span>
                         {% else %}
-                            <span class="badge" style="background: #f1f5f9; color: var(--text-muted); font-size: 11px;">Draft (Hidden)</span>
+                            <span class="badge" style="background: #f1f5f9; color: var(--text-muted); font-size: 11px;">
+                                {% if IS_URDU %}ڈرافٹ (پوشیدہ){% else %}Draft (Hidden){% endif %}
+                            </span>
                         {% endif %}
                     </td>
 
                     <!-- Actions -->
-                    <td style="text-align: right; white-space: nowrap;">
+                    <td style="text-align: center; white-space: nowrap;">
                         <div class="btn-actions">
-                            <a href="{% url 'examinations:quick_marks_entry' ex.pk %}" class="btn btn-sm btn-primary" style="padding: 5px 12px; font-size: 12px; font-weight: 700;" title="Enter subject marks for all classes directly">
-                                Marks Entry
+                            <a href="{% url 'examinations:quick_marks_entry' ex.pk %}" class="btn btn-sm btn-primary" style="padding: 5px 12px; font-size: 12px; font-weight: 700;" title="{% if IS_URDU %}نمبرات درج کریں{% else %}Enter subject marks for all classes directly{% endif %}">
+                                {% if IS_URDU %}نمبرات اندراج{% else %}Marks Entry{% endif %}
                             </a>
-                            <a href="{% url 'examinations:exam_edit' ex.pk %}" class="btn btn-sm btn-outline" style="padding: 5px 8px; font-size: 12px;" title="Edit details">
+                            <a href="{% url 'examinations:exam_edit' ex.pk %}" class="btn btn-sm btn-outline" style="padding: 5px 8px; font-size: 12px;" title="{% if IS_URDU %}ترمیم{% else %}Edit details{% endif %}">
                                 ✏️
                             </a>
-                            <form method="POST" action="{% url 'examinations:exam_delete' ex.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete {{ ex.title }}?');">
+                            <form method="POST" action="{% url 'examinations:exam_delete' ex.pk %}" style="display: inline;" onsubmit="return confirm('{% if IS_URDU %}کیا آپ واقعی اس امتحان کو خارج کرنا چاہتے ہیں؟{% else %}Are you sure you want to delete {{ ex.title }}?{% endif %}');">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-outline" style="padding: 5px 8px; font-size: 12px; color: var(--danger); border-color: #fecaca;" title="Delete">
+                                <button type="submit" class="btn btn-sm btn-outline" style="padding: 5px 8px; font-size: 12px; color: var(--danger); border-color: #fecaca;" title="{% if IS_URDU %}خارج کریں{% else %}Delete{% endif %}">
                                     🗑️
                                 </button>
                             </form>
@@ -342,10 +373,14 @@
                 <tr>
                     <td colspan="7" style="padding: 45px 20px; text-align: center;">
                         <div style="font-size: 32px; margin-bottom: 8px;">📋</div>
-                        <div style="font-weight: 700; font-size: 15px; color: var(--text-main); margin-bottom: 4px;">No examinations found for this category</div>
-                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Get started by creating a new weekly test, monthly assessment, or term exam.</div>
+                        <div style="font-weight: 700; font-size: 15px; color: var(--text-main); margin-bottom: 4px;">
+                            {% if IS_URDU %}اس زمرے میں کوئی امتحان نہیں ملا{% else %}No examinations found for this category{% endif %}
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                            {% if IS_URDU %}نیا ہفتہ وار ٹیسٹ، ماہانہ اسیسمنٹ یا ٹرم امتحان بنا کر شروع کریں۔{% else %}Get started by creating a new weekly test, monthly assessment, or term exam.{% endif %}
+                        </div>
                         <a href="{% url 'examinations:exam_create' %}" class="btn btn-primary" style="font-size: 13px;">
-                            ➕ Create New Exam / Test
+                            ➕ {% if IS_URDU %}نیا امتحان / ٹیسٹ بنائیں{% else %}Create New Exam / Test{% endif %}
                         </a>
                     </td>
                 </tr>

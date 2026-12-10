@@ -1,24 +1,40 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ CURRENT_LANGUAGE|default:'en' }}" dir="{{ DIR|default:'ltr' }}" class="notranslate" translate="no">
 <head>
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In | {{ school_settings.school_name|default:"School Management Software" }}</title>
+    <title>{% if IS_URDU %}لاگ ان{% else %}Sign In{% endif %} | {{ school_settings.school_name|default:"School Management Software" }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body class="login-page-body">
     <div class="login-card-container">
         <div class="login-card">
+            <!-- Language Switcher Pill -->
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
+                <div class="lang-switch-box" title="{% if IS_URDU %}زبان منتخب کریں (انگریزی / اردو){% else %}Choose Language (English / Urdu){% endif %}">
+                    <a href="{% url 'core:switch_language' 'en' %}?next={{ request.get_full_path|urlencode }}" 
+                       class="lang-badge-btn {% if not IS_URDU %}active{% endif %}">
+                        🇬🇧 English
+                    </a>
+                    <span class="lang-divider">|</span>
+                    <a href="{% url 'core:switch_language' 'ur' %}?next={{ request.get_full_path|urlencode }}" 
+                       class="lang-badge-btn {% if IS_URDU %}active{% endif %}">
+                        🇵🇰 اردو
+                    </a>
+                </div>
+            </div>
+
             <div class="login-header" style="text-align: center; margin-bottom: 24px;">
                 <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 14px;">
                     <img src="{% static 'images/logo.png' %}" alt="GEN'X VISION SCHOOL SYSTEM" style="width: 140px; height: 168px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18));">
                 </div>
                 <div style="display: inline-block; background: #fee2e2; color: #b91c1c; font-size: 11.5px; font-weight: 800; padding: 5px 16px; border-radius: 20px; letter-spacing: 1.5px; text-transform: uppercase; border: 1px solid #fecaca;">
-                    Campus Management Portal
+                    {% if IS_URDU %}کیمپس مینجمنٹ پورٹل{% else %}Campus Management Portal{% endif %}
                 </div>
             </div>
 
@@ -36,7 +52,7 @@
                 {% csrf_token %}
                 
                 <div class="form-group">
-                    <label class="form-label" for="id_username">Username or Email</label>
+                    <label class="form-label" for="id_username">{% if IS_URDU %}صارف نام یا ای میل{% else %}Username or Email{% endif %}</label>
                     {{ form.username }}
                     {% if form.username.errors %}
                     <small style="color: var(--danger);">{{ form.username.errors.0 }}</small>
@@ -45,11 +61,11 @@
 
                 <div class="form-group">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <label class="form-label" for="id_password" style="margin-bottom: 0;">Password</label>
+                        <label class="form-label" for="id_password" style="margin-bottom: 0;">{% if IS_URDU %}پاس ورڈ{% else %}Password{% endif %}</label>
                     </div>
                     <div class="password-input-wrapper">
                         {{ form.password }}
-                        <button type="button" class="password-toggle-btn" data-target="id_password">👁️ Show</button>
+                        <button type="button" class="password-toggle-btn" data-target="id_password">{% if IS_URDU %}👁️ دکھائیں{% else %}👁️ Show{% endif %}</button>
                     </div>
                     {% if form.password.errors %}
                     <small style="color: var(--danger);">{{ form.password.errors.0 }}</small>
@@ -59,36 +75,38 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px;">
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer;">
                         {{ form.remember_me }}
-                        <span>Remember my session</span>
+                        <span>{% if IS_URDU %}مجھے یاد رکھیں{% else %}Remember my session{% endif %}</span>
                     </label>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 14px;">
-                    Sign In to Dashboard ➔
+                    {% if IS_URDU %}ڈیش بورڈ میں لاگ ان کریں ➔{% else %}Sign In to Dashboard ➔{% endif %}
                 </button>
             </form>
 
-            <!-- Quick Demo Role Switcher for Sprint 0 Evaluation -->
+            {% if show_demo_logins %}
+            <!-- Quick Demo Role Switcher for Sprint 0 Evaluation (DEBUG only) -->
             <div class="role-switcher-box">
-                <div class="role-switcher-title">⚡ Quick Demo Role Logins (Sprint 0)</div>
+                <div class="role-switcher-title">{% if IS_URDU %}⚡ فوری ڈیمو لاگ ان (ڈیمو اکاونٹس){% else %}⚡ Quick Demo Role Logins (Sprint 0){% endif %}</div>
                 <div class="role-buttons">
                     <button type="button" class="role-btn role-fill-btn" data-role="admin">
-                        🛡️ Owner / Admin
+                        🛡️ {% if IS_URDU %}ڈائریکٹر{% else %}Director{% endif %}
                     </button>
                     <button type="button" class="role-btn role-fill-btn" data-role="principal">
-                        🏛️ Principal
+                        🏛️ {% if IS_URDU %}پرنسپل{% else %}Principal{% endif %}
                     </button>
                     <button type="button" class="role-btn role-fill-btn" data-role="coordinator">
-                        📑 Coordinator
+                        📑 {% if IS_URDU %}کوآرڈینیٹر{% else %}Coordinator{% endif %}
                     </button>
                     <button type="button" class="role-btn role-fill-btn" data-role="teacher">
-                        👩‍🏫 Teacher
+                        👩‍🏫 {% if IS_URDU %}استاد / استانی{% else %}Teacher{% endif %}
                     </button>
                     <button type="button" class="role-btn role-fill-btn" data-role="student" style="grid-column: span 2; background: #eff6ff; color: #1e40af; border-color: #bfdbfe; font-weight: 700;">
-                        🎓 Student Portal
+                        🎓 {% if IS_URDU %}اسٹوڈنٹ پورٹل{% else %}Student Portal{% endif %}
                     </button>
                 </div>
             </div>
+            {% endif %}
         </div>
     </div>
 

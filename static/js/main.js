@@ -75,7 +75,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const themeBtn = document.getElementById('themeToggleBtn');
         if (themeBtn) themeBtn.textContent = '☀️';
     }
+
+    // 6. Sidebar Accordion Auto-Expand Active Group (Strict Single-Open)
+    const activeSubItem = document.querySelector('.nav-group .nav-sub-item.active');
+    document.querySelectorAll('.nav-group').forEach(g => {
+        g.classList.remove('open');
+        const btn = g.querySelector('.nav-group-header');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+
+    if (activeSubItem) {
+        const parentGroup = activeSubItem.closest('.nav-group');
+        if (parentGroup) {
+            parentGroup.classList.add('open');
+            parentGroup.classList.add('active-group');
+            const btn = parentGroup.querySelector('.nav-group-header');
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+        }
+    }
 });
+
+// Global Sidebar Accordion Toggle (Strictly one open at a time)
+function toggleNavGroup(headerBtn) {
+    const group = headerBtn.closest('.nav-group');
+    if (!group) return;
+    const willOpen = !group.classList.contains('open');
+
+    // Auto-close all other accordion groups
+    document.querySelectorAll('.nav-group').forEach(g => {
+        g.classList.remove('open');
+        const otherBtn = g.querySelector('.nav-group-header');
+        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    if (willOpen) {
+        group.classList.add('open');
+        headerBtn.setAttribute('aria-expanded', 'true');
+    }
+}
+window.toggleNavGroup = toggleNavGroup;
 
 // Global Theme Toggle
 function toggleTheme() {

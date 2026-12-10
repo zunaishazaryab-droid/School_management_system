@@ -1,22 +1,28 @@
 {% extends 'base/base.html' %}
 
-{% block title %}Class & Teacher Timetable - School ERP{% endblock %}
+{% block title %}
+{% if IS_URDU %}کلاس اور استاد کا ٹائم ٹیبل - اسکول ERP{% else %}Class & Teacher Timetable - School ERP{% endif %}
+{% endblock %}
 
 {% block content %}
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
     <div>
-        <h1 class="page-title">⏰ Class & Teacher Timetable Scheduler</h1>
-        <p class="page-subtitle">Configure custom period timings, subject allocations, teacher assignments, and weekly class schedules.</p>
+        <h1 class="page-title">
+            ⏰ {% if IS_URDU %}کلاس اور اساتذہ کا ٹائم ٹیبل{% else %}Class & Teacher Timetable Scheduler{% endif %}
+        </h1>
+        <p class="page-subtitle">
+            {% if IS_URDU %}پیریڈ کے اوقات، مضامین، اساتذہ اور ہفتہ وار شیڈول مرتب کریں۔{% else %}Configure custom period timings, subject allocations, teacher assignments, and weekly class schedules.{% endif %}
+        </p>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <button onclick="window.print()" class="btn btn-outline">
-            🖨️ Print Timetable
+            🖨️ {% if IS_URDU %}ٹائم ٹیبل پرنٹ کریں{% else %}Print Timetable{% endif %}
         </button>
         <button type="button" class="btn btn-outline" onclick="openPeriodManagerModal()">
-            ⚙️ Manage Periods & Timings
+            ⚙️ {% if IS_URDU %}پیریڈز اور اوقات کی ترتیبات{% else %}Manage Periods & Timings{% endif %}
         </button>
         <button type="button" class="btn btn-primary" onclick="openAddSlotModal('', '')">
-            + Assign Timetable Slot
+            + {% if IS_URDU %}ٹائم ٹیبل سلاٹ تفویض کریں{% else %}Assign Timetable Slot{% endif %}
         </button>
     </div>
 </div>
@@ -29,11 +35,11 @@
             <div style="display: flex; gap: 8px;">
                 <a href="?mode=class{% if selected_class %}&class_room={{ selected_class.id }}{% endif %}" 
                    class="btn btn-sm {% if view_mode == 'class' %}btn-primary{% else %}btn-outline{% endif %}">
-                    🏫 Class Schedule
+                    🏫 {% if IS_URDU %}کلاس شیڈول{% else %}Class Schedule{% endif %}
                 </a>
                 <a href="?mode=teacher{% if selected_teacher %}&teacher={{ selected_teacher.id }}{% endif %}" 
                    class="btn btn-sm {% if view_mode == 'teacher' %}btn-primary{% else %}btn-outline{% endif %}">
-                    👨‍🏫 Faculty Schedule
+                    👨‍🏫 {% if IS_URDU %}فیکلٹی شیڈول{% else %}Faculty Schedule{% endif %}
                 </a>
             </div>
 
@@ -42,7 +48,7 @@
                 <input type="hidden" name="mode" value="{{ view_mode }}">
                 
                 {% if view_mode == 'class' %}
-                <label style="font-size: 13px; font-weight: 600;">Class:</label>
+                <label style="font-size: 13px; font-weight: 600;">{% if IS_URDU %}کلاس:{% else %}Class:{% endif %}</label>
                 <select name="class_room" class="form-control" style="width: 180px;" onchange="this.form.submit()">
                     {% for cl in classes %}
                     <option value="{{ cl.id }}" {% if selected_class and selected_class.id == cl.id %}selected{% endif %}>{{ cl.name }}</option>
@@ -50,16 +56,16 @@
                 </select>
 
                 {% if selected_class %}
-                <label style="font-size: 13px; font-weight: 600;">Section:</label>
+                <label style="font-size: 13px; font-weight: 600;">{% if IS_URDU %}سیکشن:{% else %}Section:{% endif %}</label>
                 <select name="section" class="form-control" style="width: 150px;" onchange="this.form.submit()">
                     {% for sec in selected_class.sections.all %}
-                    <option value="{{ sec.id }}" {% if selected_section and selected_section.id == sec.id %}selected{% endif %}>Section {{ sec.name }}</option>
+                    <option value="{{ sec.id }}" {% if selected_section and selected_section.id == sec.id %}selected{% endif %}>{% if IS_URDU %}سیکشن{% else %}Section{% endif %} {{ sec.name }}</option>
                     {% endfor %}
                 </select>
                 {% endif %}
 
                 {% else %}
-                <label style="font-size: 13px; font-weight: 600;">Teacher:</label>
+                <label style="font-size: 13px; font-weight: 600;">{% if IS_URDU %}استاد:{% else %}Teacher:{% endif %}</label>
                 <select name="teacher" class="form-control" style="width: 220px;" onchange="this.form.submit()">
                     {% for t in teachers %}
                     <option value="{{ t.id }}" {% if selected_teacher and selected_teacher.id == t.id %}selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>
@@ -67,7 +73,7 @@
                 </select>
                 {% endif %}
 
-                <noscript><button type="submit" class="btn btn-primary btn-sm">Filter</button></noscript>
+                <noscript><button type="submit" class="btn btn-primary btn-sm">{% if IS_URDU %}فلٹر{% else %}Filter{% endif %}</button></noscript>
             </form>
         </div>
     </div>
@@ -78,15 +84,15 @@
     <div class="card-header" style="background: #f8fafc; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center;">
         <div class="card-title" style="font-size: 15px; margin: 0;">
             {% if view_mode == 'class' and selected_class %}
-            <span>📅 Weekly Schedule for <strong>{{ selected_class.name }}</strong> (Section {{ selected_section.name }})</span>
+            <span>📅 {% if IS_URDU %}ہفتہ وار شیڈول برائے{% else %}Weekly Schedule for{% endif %} <strong>{{ selected_class.name }}</strong> ({% if IS_URDU %}سیکشن{% else %}Section{% endif %} {{ selected_section.name }})</span>
             {% elif view_mode == 'teacher' and selected_teacher %}
-            <span>👨‍🏫 Teaching Schedule for <strong>{{ selected_teacher.get_full_name|default:selected_teacher.username }}</strong></span>
+            <span>👨‍🏫 {% if IS_URDU %}تدریسی شیڈول برائے{% else %}Teaching Schedule for{% endif %} <strong>{{ selected_teacher.get_full_name|default:selected_teacher.username }}</strong></span>
             {% else %}
-            <span>Weekly Timetable Schedule</span>
+            <span>{% if IS_URDU %}ہفتہ وار ٹائم ٹیبل شیڈول{% else %}Weekly Timetable Schedule{% endif %}</span>
             {% endif %}
         </div>
         <button type="button" class="btn btn-outline btn-sm" onclick="openPeriodManagerModal()" style="font-size: 12px;">
-            ⚙️ Edit Period Timings
+            ⚙️ {% if IS_URDU %}پیریڈ کے اوقات میں ترمیم{% else %}Edit Period Timings{% endif %}
         </button>
     </div>
     <div class="card-body" style="padding: 0;">
@@ -94,7 +100,9 @@
             <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                 <thead>
                     <tr style="background: #1e293b; color: #ffffff;">
-                        <th style="padding: 12px 14px; text-align: left; width: 110px;">Day</th>
+                        <th style="padding: 12px 14px; text-align: {% if IS_URDU %}right{% else %}left{% endif %}; width: 110px;">
+                            {% if IS_URDU %}دن{% else %}Day{% endif %}
+                        </th>
                         {% for p in periods %}
                         <th style="padding: 10px 12px; text-align: center; border-left: 1px solid rgba(255,255,255,0.1);">
                             <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
@@ -113,26 +121,41 @@
                     {% for day in grid_matrix %}
                     <tr style="border-bottom: 1px solid var(--card-border);">
                         <td style="padding: 12px 14px; font-weight: 800; background: #f8fafc; color: var(--text-main);">
-                            {{ day.day_name }}
+                            {% if IS_URDU %}
+                                {% if day.day_code == 'MON' %}پیر
+                                {% elif day.day_code == 'TUE' %}منگل
+                                {% elif day.day_code == 'WED' %}بدھ
+                                {% elif day.day_code == 'THU' %}جمعرات
+                                {% elif day.day_code == 'FRI' %}جمعہ
+                                {% elif day.day_code == 'SAT' %}ہفتہ
+                                {% elif day.day_code == 'SUN' %}اتوار
+                                {% else %}{{ day.day_name }}{% endif %}
+                            {% else %}
+                                {{ day.day_name }}
+                            {% endif %}
                         </td>
                         {% for cell in day.periods %}
                         <td style="padding: 8px 10px; text-align: center; border-left: 1px solid var(--card-border); vertical-align: top; {% if cell.is_break %}background: #fffbeb;{% endif %}">
                             {% if cell.is_break %}
                             <div style="font-weight: 700; color: #b45309; font-size: 11.5px; padding: 12px 0;">
-                                ☕ RECESS / BREAK
+                                ☕ {% if IS_URDU %}تفریح / لنچ بریک{% else %}RECESS / BREAK{% endif %}
                             </div>
                             {% elif cell.entry %}
-                            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 6px; text-align: left;">
+                            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 6px; text-align: {% if IS_URDU %}right{% else %}left{% endif %};">
                                 <div style="font-weight: 800; color: var(--primary); font-size: 12.5px;">
                                     {{ cell.entry.subject.name }}
                                 </div>
                                 {% if view_mode == 'class' %}
                                 <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                                    👤 {{ cell.entry.teacher.get_full_name|default:cell.entry.teacher.username|default:"Unassigned" }}
+                                    {% if cell.entry.teacher %}
+                                    👤 {{ cell.entry.teacher.get_full_name|default:cell.entry.teacher.username }}
+                                    {% else %}
+                                    👤 {% if IS_URDU %}غیر تفویض شدہ{% else %}Unassigned{% endif %}
+                                    {% endif %}
                                 </div>
                                 {% else %}
                                 <div style="font-size: 11px; font-weight: 600; color: #0f172a; margin-top: 2px;">
-                                    🏫 {{ cell.entry.class_room.name }} (Sec {{ cell.entry.section.name }})
+                                    🏫 {{ cell.entry.class_room.name }} ({% if IS_URDU %}سیکشن{% else %}Sec{% endif %} {{ cell.entry.section.name }})
                                 </div>
                                 {% endif %}
 
@@ -143,11 +166,13 @@
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 4px; border-top: 1px dashed #dbeafe;">
                                     <button type="button" class="btn btn-outline btn-sm" style="padding: 1px 6px; font-size: 10px;"
                                             onclick="openEditSlotModal('{{ day.day_code }}', '{{ cell.period.id }}', '{{ cell.entry.subject.id }}', '{{ cell.entry.teacher.id|default:'' }}', '{{ cell.entry.room_number|escapejs }}')">
-                                        ✏️ Edit
+                                        ✏️ {% if IS_URDU %}ترمیم{% else %}Edit{% endif %}
                                     </button>
-                                    <form action="{% url 'academics:timetable_delete_slot' cell.entry.pk %}" method="POST" style="margin: 0;" onsubmit="return confirm('Clear this slot?');">
+                                    <form action="{% url 'academics:timetable_delete_slot' cell.entry.pk %}" method="POST" style="margin: 0;" onsubmit="return confirm('{% if IS_URDU %}کیا آپ یہ سلاٹ ختم کرنا چاہتے ہیں؟{% else %}Clear this slot?{% endif %}');">
                                         {% csrf_token %}
-                                        <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:10.5px; font-weight: 600;">✕ Clear</button>
+                                        <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:10.5px; font-weight: 600;">
+                                            ✕ {% if IS_URDU %}ختم{% else %}Clear{% endif %}
+                                        </button>
                                     </form>
                                 </div>
                             </div>
@@ -155,7 +180,7 @@
                             <div style="padding: 12px 0;">
                                 <button type="button" class="btn btn-outline btn-sm" style="padding: 4px 8px; font-size: 11px; color: #94a3b8; border-color: #e2e8f0; width: 100%;"
                                         onclick="openAddSlotModal('{{ day.day_code }}', '{{ cell.period.id }}')">
-                                    + Assign
+                                    + {% if IS_URDU %}تفویض{% else %}Assign{% endif %}
                                 </button>
                             </div>
                             {% endif %}
@@ -173,7 +198,9 @@
 <div id="addSlotModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(2px); z-index: 1000; overflow-y: auto; padding: 40px 16px;">
     <div style="background: #ffffff; width: 100%; max-width: 540px; border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin: 20px auto;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
-            <h2 id="slotModalTitle" style="font-size: 18px; font-weight: 700; margin: 0;">+ Assign Timetable Slot</h2>
+            <h2 id="slotModalTitle" style="font-size: 18px; font-weight: 700; margin: 0;">
+                + {% if IS_URDU %}ٹائم ٹیبل سلاٹ تفویض کریں{% else %}Assign Timetable Slot{% endif %}
+            </h2>
             <button type="button" onclick="document.getElementById('addSlotModal').style.display='none'" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
         </div>
 
@@ -182,22 +209,30 @@
             <input type="hidden" name="add_slot" value="1">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Session *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}تعلیمی سال *{% else %}Session *{% endif %}
+                    </label>
                     {{ slot_form.academic_year }}
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Day of Week *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}دن *{% else %}Day of Week *{% endif %}
+                    </label>
                     {{ slot_form.day_of_week }}
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Class *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}کلاس *{% else %}Class *{% endif %}
+                    </label>
                     {{ slot_form.class_room }}
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Section *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}سیکشن *{% else %}Section *{% endif %}
+                    </label>
                     {{ slot_form.section }}
                 </div>
             </div>
@@ -205,61 +240,81 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                 <div class="form-group" style="margin-bottom: 0;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <label style="font-size: 12px; font-weight: 600; margin-bottom: 0;">Period Slot *</label>
+                        <label style="font-size: 12px; font-weight: 600; margin-bottom: 0;">
+                            {% if IS_URDU %}پیریڈ سلاٹ *{% else %}Period Slot *{% endif %}
+                        </label>
                         <a href="javascript:void(0)" onclick="openPeriodManagerModal()" style="font-size: 11px; color: var(--primary); text-decoration: none; font-weight: 600;">
-                            ⚙️ Change Timings
+                            ⚙️ {% if IS_URDU %}اوقات تبدیل کریں{% else %}Change Timings{% endif %}
                         </a>
                     </div>
                     {{ slot_form.period }}
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Subject *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}مضمون *{% else %}Subject *{% endif %}
+                    </label>
                     {{ slot_form.subject }}
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 20px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Teacher</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}متعلقہ استاد{% else %}Teacher{% endif %}
+                    </label>
                     {{ slot_form.teacher }}
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Room / Lab</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}کمرہ / لیب{% else %}Room / Lab{% endif %}
+                    </label>
                     {{ slot_form.room_number }}
                 </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('addSlotModal').style.display='none'">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save Slot</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('addSlotModal').style.display='none'">
+                    {% if IS_URDU %}منسوخ کریں{% else %}Cancel{% endif %}
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    {% if IS_URDU %}سلاٹ محفوظ کریں{% else %}Save Slot{% endif %}
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Modal: Period Timings Management (List, Add, Edit, Delete) -->
+<!-- Modal: Period Timings Management -->
 <div id="managePeriodsModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(2px); z-index: 1000; overflow-y: auto; padding: 40px 16px;">
     <div style="background: #ffffff; width: 100%; max-width: 680px; border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin: 20px auto;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
             <div>
-                <h2 style="font-size: 18px; font-weight: 700; margin: 0;">⚙️ Custom Timetable Periods Setup</h2>
-                <p style="font-size: 12.5px; color: var(--text-muted); margin: 2px 0 0 0;">Customize period names, order, start times, and end times to match your school bell timings.</p>
+                <h2 style="font-size: 18px; font-weight: 700; margin: 0;">
+                    ⚙️ {% if IS_URDU %}پیریڈ اوقات کار کی ترتیبات{% else %}Custom Timetable Periods Setup{% endif %}
+                </h2>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin: 2px 0 0 0;">
+                    {% if IS_URDU %}اسکول بیل کے مطابق پیریڈ کا نام، ترتیب، آغاز اور اختتام کا وقت مرتب کریں۔{% else %}Customize period names, order, start times, and end times to match your school bell timings.{% endif %}
+                </p>
             </div>
             <button type="button" onclick="document.getElementById('managePeriodsModal').style.display='none'" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
         </div>
 
         <!-- Current Periods Table -->
-        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #1e293b;">Active Period Timings:</h3>
+        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #1e293b;">
+            {% if IS_URDU %}فعال پیریڈز کے اوقات:{% else %}Active Period Timings:{% endif %}
+        </h3>
         <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 24px;">
             <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
                 <thead>
                     <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #475569;">
                         <th style="padding: 8px 12px; text-align: center; width: 50px;">#</th>
-                        <th style="padding: 8px 12px; text-align: left;">Period Name</th>
-                        <th style="padding: 8px 12px; text-align: center;">Start Time</th>
-                        <th style="padding: 8px 12px; text-align: center;">End Time</th>
-                        <th style="padding: 8px 12px; text-align: center;">Type</th>
-                        <th style="padding: 8px 12px; text-align: right; width: 110px;">Actions</th>
+                        <th style="padding: 8px 12px; text-align: {% if IS_URDU %}right{% else %}left{% endif %};">
+                            {% if IS_URDU %}پیریڈ کا نام{% else %}Period Name{% endif %}
+                        </th>
+                        <th style="padding: 8px 12px; text-align: center;">{% if IS_URDU %}آغاز وقت{% else %}Start Time{% endif %}</th>
+                        <th style="padding: 8px 12px; text-align: center;">{% if IS_URDU %}اختتام وقت{% else %}End Time{% endif %}</th>
+                        <th style="padding: 8px 12px; text-align: center;">{% if IS_URDU %}نوعیت{% else %}Type{% endif %}</th>
+                        <th style="padding: 8px 12px; text-align: center; width: 110px;">{% if IS_URDU %}اقدامات{% else %}Actions{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -271,17 +326,21 @@
                         <td style="padding: 8px 12px; text-align: center;">{{ p.end_time|time:"g:i A" }}</td>
                         <td style="padding: 8px 12px; text-align: center;">
                             {% if p.is_break %}
-                            <span style="background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;">Break</span>
+                            <span style="background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;">
+                                {% if IS_URDU %}وقفہ{% else %}Break{% endif %}
+                            </span>
                             {% else %}
-                            <span style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;">Lesson</span>
+                            <span style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;">
+                                {% if IS_URDU %}سبق{% else %}Lesson{% endif %}
+                            </span>
                             {% endif %}
                         </td>
-                        <td style="padding: 8px 12px; text-align: right;">
+                        <td style="padding: 8px 12px; text-align: center;">
                             <button type="button" class="btn btn-outline btn-sm" style="padding: 2px 6px; font-size: 11px;"
                                     onclick="openEditPeriodModal('{{ p.id }}', '{{ p.name|escapejs }}', '{{ p.period_number }}', '{{ p.start_time|time:'H:i' }}', '{{ p.end_time|time:'H:i' }}', {% if p.is_break %}true{% else %}false{% endif %})">
-                                ✏️ Edit
+                                ✏️ {% if IS_URDU %}ترمیم{% else %}Edit{% endif %}
                             </button>
-                            <form method="POST" action="{% url 'academics:period_delete' p.id %}" onsubmit="return confirm('Delete period {{ p.name }}?');" style="display: inline; margin: 0;">
+                            <form method="POST" action="{% url 'academics:period_delete' p.id %}" onsubmit="return confirm('{% if IS_URDU %}کیا آپ پیریڈ خارج کرنا چاہتے ہیں؟{% else %}Delete period {{ p.name }}?{% endif %}');" style="display: inline; margin: 0;">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-outline btn-sm" style="padding: 2px 6px; font-size: 11px; color: var(--danger); border-color: #fecaca;">
                                     🗑️
@@ -291,7 +350,9 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" style="padding: 16px; text-align: center; color: var(--text-muted);">No periods configured. Add your first period below.</td>
+                        <td colspan="6" style="padding: 16px; text-align: center; color: var(--text-muted);">
+                            {% if IS_URDU %}کوئی پیریڈ شامل نہیں کیا گیا۔ نیچے سے نیا پیریڈ شامل کریں۔{% else %}No periods configured. Add your first period below.{% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -299,37 +360,49 @@
         </div>
 
         <!-- Add New Period Form Inside Hub -->
-        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #1e293b;">➕ Add New Period:</h3>
+        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #1e293b;">
+            ➕ {% if IS_URDU %}نیا پیریڈ شامل کریں:{% else %}Add New Period:{% endif %}
+        </h3>
         <form method="POST" style="background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
             {% csrf_token %}
             <input type="hidden" name="add_period" value="1">
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Period Name (e.g. Period 1, Zero Period, Assembly)</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}پیریڈ کا نام (مثلاً پہلا پیریڈ، اسمبلی، زیرو پیریڈ){% else %}Period Name (e.g. Period 1, Zero Period, Assembly){% endif %}
+                    </label>
                     {{ period_form.name }}
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Order #</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}ترتیب نمبر{% else %}Order #{% endif %}
+                    </label>
                     {{ period_form.period_number }}
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Start Time *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}آغاز کا وقت *{% else %}Start Time *{% endif %}
+                    </label>
                     {{ period_form.start_time }}
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">End Time *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}اختتام کا وقت *{% else %}End Time *{% endif %}
+                    </label>
                     {{ period_form.end_time }}
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin: 0;">
-                    {{ period_form.is_break }} Is Recess / Lunch Break
+                    {{ period_form.is_break }} {% if IS_URDU %}کیا یہ تفریح / لنچ بریک ہے؟{% else %}Is Recess / Lunch Break{% endif %}
                 </label>
-                <button type="submit" class="btn btn-primary btn-sm" style="padding: 8px 18px;">+ Save New Period</button>
+                <button type="submit" class="btn btn-primary btn-sm" style="padding: 8px 18px;">
+                    + {% if IS_URDU %}نیا پیریڈ محفوظ کریں{% else %}Save New Period{% endif %}
+                </button>
             </div>
         </form>
     </div>
@@ -339,7 +412,9 @@
 <div id="editPeriodModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(2px); z-index: 1010; overflow-y: auto; padding: 40px 16px;">
     <div style="background: #ffffff; width: 100%; max-width: 480px; border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); margin: 40px auto;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
-            <h2 style="font-size: 18px; font-weight: 700; margin: 0;">✏️ Edit Period Timing</h2>
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0;">
+                ✏️ {% if IS_URDU %}پیریڈ اوقات میں ترمیم{% else %}Edit Period Timing{% endif %}
+            </h2>
             <button type="button" onclick="document.getElementById('editPeriodModal').style.display='none'" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
         </div>
 
@@ -350,35 +425,47 @@
             
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Period Name *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}پیریڈ کا نام *{% else %}Period Name *{% endif %}
+                    </label>
                     <input type="text" name="name" id="edit_p_name" class="form-control" required>
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Order # *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}ترتیب نمبر *{% else %}Order # *{% endif %}
+                    </label>
                     <input type="number" name="period_number" id="edit_p_number" class="form-control" required>
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">Start Time *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}آغاز کا وقت *{% else %}Start Time *{% endif %}
+                    </label>
                     <input type="time" name="start_time" id="edit_p_start" class="form-control" required>
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">End Time *</label>
+                    <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block;">
+                        {% if IS_URDU %}اختتام کا وقت *{% else %}End Time *{% endif %}
+                    </label>
                     <input type="time" name="end_time" id="edit_p_end" class="form-control" required>
                 </div>
             </div>
 
             <div style="margin-bottom: 18px;">
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
-                    <input type="checkbox" name="is_break" id="edit_p_break"> Is Recess / Lunch Break
+                    <input type="checkbox" name="is_break" id="edit_p_break"> {% if IS_URDU %}کیا یہ تفریح / لنچ بریک ہے؟{% else %}Is Recess / Lunch Break{% endif %}
                 </label>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('editPeriodModal').style.display='none'">Cancel</button>
-                <button type="submit" class="btn btn-primary">Update Period</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('editPeriodModal').style.display='none'">
+                    {% if IS_URDU %}منسوخ کریں{% else %}Cancel{% endif %}
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    {% if IS_URDU %}تبدیلیاں محفوظ کریں{% else %}Update Period{% endif %}
+                </button>
             </div>
         </form>
     </div>
@@ -400,7 +487,7 @@ function openEditPeriodModal(id, name, num, start, end, isBreak) {
 }
 
 function openAddSlotModal(day, periodId) {
-    document.getElementById('slotModalTitle').innerText = '+ Assign Timetable Slot';
+    document.getElementById('slotModalTitle').innerText = '{% if IS_URDU %}+ ٹائم ٹیبل سلاٹ تفویض کریں{% else %}+ Assign Timetable Slot{% endif %}';
     var daySelect = document.querySelector('#addSlotModal select[name="day_of_week"]');
     var periodSelect = document.querySelector('#addSlotModal select[name="period"]');
     if (day && daySelect) daySelect.value = day;
@@ -409,7 +496,7 @@ function openAddSlotModal(day, periodId) {
 }
 
 function openEditSlotModal(day, periodId, subjectId, teacherId, room) {
-    document.getElementById('slotModalTitle').innerText = '✏️ Edit Timetable Slot';
+    document.getElementById('slotModalTitle').innerText = '{% if IS_URDU %}✏️ ٹائم ٹیبل سلاٹ میں ترمیم کریں{% else %}✏️ Edit Timetable Slot{% endif %}';
     var daySelect = document.querySelector('#addSlotModal select[name="day_of_week"]');
     var periodSelect = document.querySelector('#addSlotModal select[name="period"]');
     var subjectSelect = document.querySelector('#addSlotModal select[name="subject"]');

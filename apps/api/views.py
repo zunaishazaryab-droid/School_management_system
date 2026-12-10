@@ -1,6 +1,7 @@
 from rest_framework import generics, viewsets
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.db.models import Q
 
@@ -95,6 +96,7 @@ class AnnouncementViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = AnnouncementSerializer
 
 
+@login_required
 def api_explorer_view(request):
     """Interactive API Documentation & Endpoint testing explorer"""
     endpoints = [

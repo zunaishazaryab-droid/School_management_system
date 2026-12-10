@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.http import Http404
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -46,7 +48,39 @@ def login_view(request):
     else:
         form = LoginForm()
 
-    return render(request, 'accounts/login.html', {'form': form})
+    return render(request, 'accounts/login.html', {
+        'form': form,
+        'show_demo_logins': settings.DEBUG,
+    })
+
+
+def quick_login_view(request):
+    """Auto-login helper for seamless frontend demonstration and preview (DEBUG only)."""
+    if not settings.DEBUG:
+        raise Http404("Quick login is disabled in production.")
+    username = request.GET.get('user', 'teacher')
+    next_url = request.GET.get('next', '/teachers/leave/initiate/')
+    from .models import User
+    user = User.objects.filter(username=username).first()
+    if not user:
+        user = User.objects.filter(role=User.Role.TEACHER).first() or User.objects.filter(is_superuser=True).first()
+    if user:
+        login(request, user)
+    return redirect(next_url)
+
+
+def quick_leave_view(request):
+    """Direct one-click URL to login as teacher and land straight on the HRMIS Leave Initiate form (DEBUG only)."""
+    if not settings.DEBUG:
+        raise Http404("Quick leave preview is disabled in production.")
+    from .models import User
+    from apps.teachers.models import Teacher
+    teacher = Teacher.objects.select_related('user').first()
+    user = teacher.user if teacher else User.objects.filter(role=User.Role.TEACHER).first() or User.objects.filter(is_superuser=True).first()
+    if user:
+        login(request, user)
+    return redirect('teachers:leave_initiate')
+
 
 
 def logout_view(request):

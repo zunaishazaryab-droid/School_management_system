@@ -1,0 +1,572 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{% if IS_URDU %}رخصت کی درخواست | جین ایکس ویژن اسکول سسٹم{% else %}Initiate Leave Request | GEN'X VISION SCHOOL SYSTEM{% endif %}{% endblock %}
+
+
+{% block extra_css %}
+<style>
+    /* HRMIS Container & Styling */
+    .hrmis-wrapper {
+        max-width: 680px;
+        margin: 20px auto 40px auto;
+        padding: 0 16px;
+    }
+
+    .hrmis-card {
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Top Accent Line matching screenshot */
+    .hrmis-top-bar {
+        height: 5px;
+        background: #16a34a; /* HRMIS vibrant green */
+        width: 100%;
+    }
+
+    /* Header with Emblem & HRMIS text */
+    .hrmis-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        border-bottom: 1px solid #f1f5f9;
+        background: #fafafa;
+    }
+
+    .hrmis-branding {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .hrmis-logo-img {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        object-fit: contain;
+        background: #ffffff;
+        padding: 2px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border: 1px solid #e2e8f0;
+    }
+
+    .hrmis-title-area {
+        line-height: 1.25;
+    }
+
+    .hrmis-dept-label {
+        font-size: 15px;
+        font-weight: 800;
+        color: #1e3a5f;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    .hrmis-sub-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #dc2626;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin: 3px 0 0 0;
+    }
+
+
+    .hrmis-user-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff;
+        padding: 5px 12px;
+        border-radius: 20px;
+        border: 1px solid #e5e7eb;
+        font-size: 12.5px;
+        color: #374151;
+        font-weight: 600;
+    }
+
+    .hrmis-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #e0e7ff;
+        color: #3730a3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    /* Balance Strip */
+    .hrmis-balance-bar {
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 12px 24px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .balance-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        font-weight: 600;
+    }
+    .balance-pill.casual { border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; }
+    .balance-pill.medical { border-color: #fde047; color: #a16207; background: #fefce8; }
+    .balance-pill.annual { border-color: #86efac; color: #15803d; background: #f0fdf4; }
+
+    /* Form Content */
+    .hrmis-form-body {
+        padding: 24px 28px 28px 28px;
+    }
+
+    .hrmis-form-group {
+        margin-bottom: 18px;
+    }
+
+    .hrmis-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 6px;
+    }
+
+    .hrmis-label .req {
+        color: #dc2626;
+        margin-left: 2px;
+    }
+
+    .hrmis-control {
+        width: 100%;
+        padding: 9px 13px;
+        font-size: 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        background-color: #f1f3f5;
+        color: #1f2937;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+        height: 42px;
+    }
+
+    .hrmis-control:focus {
+        outline: none;
+        background-color: #ffffff;
+        border-color: #16a34a;
+        box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
+    }
+
+    .hrmis-control[readonly],
+    .hrmis-control:disabled {
+        background-color: #f1f3f5;
+        color: #4b5563;
+        cursor: not-allowed;
+    }
+
+    select.hrmis-control {
+        appearance: auto;
+        -webkit-appearance: auto;
+        cursor: pointer;
+    }
+
+    input[type="text"].hrmis-control.purpose-input {
+        background-color: #ffffff;
+    }
+    input[type="text"].hrmis-control.purpose-input::placeholder {
+        color: #9ca3af;
+    }
+
+    /* Custom File Input Container */
+    .hrmis-file-box {
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        background: #ffffff;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 42px;
+        box-sizing: border-box;
+    }
+
+    .hrmis-file-box input[type="file"] {
+        width: 100%;
+        font-size: 13px;
+        color: #374151;
+    }
+
+    .hrmis-file-hint {
+        font-size: 12.5px;
+        color: #4b5563;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Action Buttons matching screenshot */
+    .hrmis-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-hrmis-process {
+        background-color: #00a86b; /* Exact green */
+        color: #ffffff;
+        border: none;
+        border-radius: 4px;
+        padding: 9px 26px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        min-width: 90px;
+        text-align: center;
+    }
+
+    .btn-hrmis-process:hover {
+        background-color: #008f5a;
+    }
+
+    .btn-hrmis-back {
+        background-color: #e05244; /* Exact coral/red */
+        color: #ffffff;
+        border: none;
+        border-radius: 4px;
+        padding: 9px 24px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.2s;
+        min-width: 80px;
+        text-align: center;
+    }
+
+    .btn-hrmis-back:hover {
+        background-color: #c94033;
+        color: #ffffff;
+    }
+
+    /* Alerts */
+    .hrmis-alert {
+        padding: 12px 16px;
+        border-radius: 6px;
+        font-size: 13.5px;
+        margin-bottom: 18px;
+    }
+    .hrmis-alert-danger {
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+    }
+    .hrmis-alert-success {
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #15803d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hrmis-wrapper">
+
+    <!-- Card Container -->
+    <div class="hrmis-card">
+        <!-- Top Green Accent Line -->
+        <div class="hrmis-top-bar"></div>
+
+        <!-- GEN'X VISION SCHOOL SYSTEM Header -->
+        <div class="hrmis-header">
+            <div class="hrmis-branding">
+                <img src="{% static 'images/logo.png' %}" alt="GEN'X VISION SCHOOL SYSTEM" class="hrmis-logo-img">
+                <div class="hrmis-title-area">
+                    <div class="hrmis-dept-label">{% if IS_URDU %}جین ایکس ویژن اسکول سسٹم{% else %}{{ school_settings.school_name|default:"GEN'X VISION SCHOOL SYSTEM" }}{% endif %}</div>
+                    <div class="hrmis-sub-label">{% if IS_URDU %}اسٹاف لیو مینیجمنٹ پورٹل (HRMIS){% else %}STAFF LEAVE MANAGEMENT PORTAL{% endif %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Optional Balance Summary Pills (Reset to 0 for fresh testing) -->
+        {% if balance_data %}
+        <div class="hrmis-balance-bar">
+            <span style="font-size: 12px; font-weight: 700; color: #64748b;">
+                {% if IS_URDU %}📊 رخصت کا کوٹہ:{% else %}📊 Leave Quota Available:{% endif %}
+            </span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                {% for type_key, info in balance_data.items %}
+                    {% if type_key == 'CASUAL' or type_key == 'MEDICAL' or type_key == 'ANNUAL' %}
+                    <span class="balance-pill {% if type_key == 'CASUAL' %}casual{% elif type_key == 'MEDICAL' %}medical{% else %}annual{% endif %}">
+                        {{ info.label }}: <strong>0</strong> / 0
+                    </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+
+        <!-- Form Body -->
+        <div class="hrmis-form-body">
+
+            <div style="margin-bottom: 16px; padding: 10px 14px; border-radius: 6px; font-size: 13px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;">
+                {% if is_principal %}
+                    ℹ️ {% if IS_URDU %}پرنسپل کی چھٹی کی درخواست منظوری کے لیے ڈائریکٹر کو بھیجی جائے گی۔{% else %}As Principal, your leave request will be sent to the <strong>Director</strong> for approval.{% endif %}
+                {% else %}
+                    ℹ️ {% if IS_URDU %}استاد / عملے کی چھٹی کی درخواست صرف پرنسپل منظور کرے گا (ڈائریکٹر صرف ریکارڈ دیکھ سکے گا)۔{% else %}Staff/Teacher leave requests are reviewed and approved by the <strong>Principal</strong> (Director has view-only oversight).{% endif %}
+                {% endif %}
+            </div>
+
+            {% if messages %}
+                {% for msg in messages %}
+                <div class="hrmis-alert {% if 'error' in msg.tags %}hrmis-alert-danger{% else %}hrmis-alert-success{% endif %}">
+                    {{ msg }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors %}
+            <div class="hrmis-alert hrmis-alert-danger">
+                <strong>{% if IS_URDU %}براہ کرم درج ذیل غلطیاں درست کریں:{% else %}Please correct the following errors:{% endif %}</strong>
+                <ul style="margin: 6px 0 0 18px; padding: 0;">
+                    {% for field, errors in form.errors.items %}
+                        {% for err in errors %}
+                        <li>{{ field|title }}: {{ err }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" id="leaveInitiateForm">
+                {% csrf_token %}
+
+                <!-- Hidden teacher profile field if already bound to current logged in teacher -->
+                {% if teacher_profile %}
+                <input type="hidden" name="teacher" value="{{ teacher_profile.pk }}">
+                {% elif not form.fields.teacher.widget.attrs.disabled %}
+                <!-- In case manager creates on behalf of a teacher -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_teacher">
+                        {% if IS_URDU %}اسٹاف ممبر / استاد{% else %}Staff Member / Teacher{% endif %}<span class="req">*</span>
+                    </label>
+                    <select name="teacher" id="id_teacher" class="hrmis-control" required>
+                        <option value="">— Select Staff Member —</option>
+                        {% for t in form.fields.teacher.queryset %}
+                        <option value="{{ t.pk }}" {% if form.teacher.value == t.pk %}selected{% endif %}>
+                            {{ t.get_full_name }} ({{ t.employee_id|default:t.pk }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- 1. Type Of Leave* -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_leave_type">
+                        {% if IS_URDU %}رخصت کی قسم{% else %}Type Of Leave{% endif %}<span class="req">*</span>
+                    </label>
+                    <select name="leave_type" id="id_leave_type" class="hrmis-control" required>
+                        {% for val, label in form.fields.leave_type.choices %}
+                        {% if val %}
+                        <option value="{{ val }}" {% if form.leave_type.value == val or val == 'CASUAL' and not form.leave_type.value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- 2. Leave Required From:* -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_start_date">
+                        {% if IS_URDU %}رخصت درکار از تاریخ{% else %}Leave Required From:{% endif %}<span class="req">*</span>
+                    </label>
+                    <input type="date" name="start_date" id="id_start_date" class="hrmis-control" required
+                           value="{{ form.start_date.value|date:'Y-m-d'|default:form.start_date.value|default:'' }}">
+                </div>
+
+                <!-- 3. To:* -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_end_date">
+                        {% if IS_URDU %}تا تاریخ{% else %}To:{% endif %}<span class="req">*</span>
+                    </label>
+                    <input type="date" name="end_date" id="id_end_date" class="hrmis-control" required
+                           value="{{ form.end_date.value|date:'Y-m-d'|default:form.end_date.value|default:'' }}">
+                </div>
+
+                <!-- 4. No. of days: (Auto calculated) -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_no_of_days">
+                        {% if IS_URDU %}دنوں کی تعداد:{% else %}No. of days:{% endif %}
+                    </label>
+                    <input type="number" name="no_of_days" id="id_no_of_days" class="hrmis-control" readonly
+                           value="{{ form.no_of_days.value|default:'' }}" placeholder="">
+                </div>
+
+                <!-- 5. Purpose of Leave* -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_reason">
+                        {% if IS_URDU %}رخصت کا مقصد{% else %}Purpose of Leave{% endif %}<span class="req">*</span>
+                    </label>
+                    <input type="text" name="reason" id="id_reason" class="hrmis-control purpose-input" required
+                           placeholder="{% if IS_URDU %}رخصت کا مقصد درج کریں{% else %}Enter Leave Purpose{% endif %}"
+                           value="{{ form.reason.value|default:'' }}">
+                </div>
+
+                <!-- 6. I will report back on:* -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_report_back_date">
+                        {% if IS_URDU %}واپسی کی تاریخ{% else %}I will report back on:{% endif %}<span class="req">*</span>
+                    </label>
+                    <input type="date" name="report_back_date" id="id_report_back_date" class="hrmis-control" required
+                           value="{{ form.report_back_date.value|date:'Y-m-d'|default:form.report_back_date.value|default:'' }}">
+                </div>
+
+                <!-- 7. Form submission date: -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_submission_date">
+                        {% if IS_URDU %}فارم جمع کروانے کی تاریخ:{% else %}Form submission date:{% endif %}
+                    </label>
+                    <input type="text" id="id_submission_date" class="hrmis-control" readonly
+                           value="{{ submission_date }}">
+                </div>
+
+                <!-- 8. Other Attachments (Optional): -->
+                <div class="hrmis-form-group">
+                    <label class="hrmis-label" for="id_attachment">
+                        {% if IS_URDU %}دیگر منسلکات (اختیاری):{% else %}Other Attachments (Optional):{% endif %}
+                    </label>
+                    <div class="hrmis-file-box">
+                        <input type="file" name="attachment" id="id_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    </div>
+                    <span class="hrmis-file-hint">
+                        {% if IS_URDU %}(زیادہ سے زیادہ سائز: 900kb){% else %}(Max Size: 900kb){% endif %}
+                    </span>
+                    <div id="file-error-msg" style="color: #dc2626; font-size: 12px; margin-top: 4px; display: none;"></div>
+                </div>
+
+                <!-- Action Buttons: Process & Back -->
+                <div class="hrmis-actions">
+                    <button type="submit" class="btn-hrmis-process" id="btnProcess">
+                        {% if IS_URDU %}Process{% else %}Process{% endif %}
+                    </button>
+                    <a href="{% url 'teachers:leave_list' %}" class="btn-hrmis-back">
+                        {% if IS_URDU %}Back{% else %}Back{% endif %}
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startDateInput = document.getElementById('id_start_date');
+        const endDateInput = document.getElementById('id_end_date');
+        const daysInput = document.getElementById('id_no_of_days');
+        const reportBackInput = document.getElementById('id_report_back_date');
+        const attachmentInput = document.getElementById('id_attachment');
+        const fileErrorMsg = document.getElementById('file-error-msg');
+        const MAX_SIZE_BYTES = 900 * 1024; // 900 KB
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function calculateDaysAndReportBack() {
+            if (!startDateInput.value || !endDateInput.value) {
+                return;
+            }
+
+            const start = new Date(startDateInput.value + 'T00:00:00');
+            const end = new Date(endDateInput.value + 'T00:00:00');
+
+            if (end < start) {
+                daysInput.value = '';
+                endDateInput.setCustomValidity("To date cannot be earlier than Leave Required From date.");
+                return;
+            } else {
+                endDateInput.setCustomValidity("");
+            }
+
+            // Inclusive days count
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
+            daysInput.value = diffDays;
+
+            // Auto-calculate report back date = end date + 1 day (if not already set or updated)
+            const reportDate = new Date(end);
+            reportDate.setDate(reportDate.getDate() + 1);
+
+            // If the next day falls on Sunday, optionally bump or keep next calendar day
+            // In HRMIS, it sets the exact next calendar date
+            if (!reportBackInput.value || reportBackInput.dataset.autoSet === "true" || reportBackInput.value <= endDateInput.value) {
+                reportBackInput.value = formatDateISO(reportDate);
+                reportBackInput.dataset.autoSet = "true";
+            }
+        }
+
+        startDateInput.addEventListener('change', function() {
+            if (startDateInput.value && (!endDateInput.value || endDateInput.value < startDateInput.value)) {
+                endDateInput.value = startDateInput.value;
+            }
+            calculateDaysAndReportBack();
+        });
+
+        endDateInput.addEventListener('change', function() {
+            calculateDaysAndReportBack();
+        });
+
+        reportBackInput.addEventListener('change', function() {
+            reportBackInput.dataset.autoSet = "false";
+        });
+
+        // Initial calculation on page load if values exist
+        if (startDateInput.value && endDateInput.value) {
+            calculateDaysAndReportBack();
+        }
+
+        // File size validation (Max 900kb)
+        if (attachmentInput) {
+            attachmentInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    if (file.size > MAX_SIZE_BYTES) {
+                        fileErrorMsg.style.display = 'block';
+                        fileErrorMsg.textContent = `⚠️ File size (${(file.size / 1024).toFixed(1)} KB) exceeds the maximum allowed 900 KB limit.`;
+                        this.value = ''; // Reset input
+                    } else {
+                        fileErrorMsg.style.display = 'none';
+                        fileErrorMsg.textContent = '';
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

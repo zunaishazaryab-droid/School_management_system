@@ -201,6 +201,145 @@ a:hover {
   color: #fff;
 }
 
+/* ==========================================================================
+   Collapsible Sidebar Accordion Navigation
+   ========================================================================== */
+.nav-group {
+  margin-bottom: 3px;
+  width: 100%;
+}
+
+button.nav-group-header {
+  width: 100%;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px;
+  padding: 10px 14px !important;
+  color: var(--sidebar-text, #94a3b8) !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: var(--radius-sm, 8px);
+  font-weight: 600;
+  font-size: 13.5px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+button.nav-group-header:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+.nav-group.active-group > button.nav-group-header,
+.nav-group.open > button.nav-group-header {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.nav-group.active-group > button.nav-group-header {
+  border-left: 3px solid var(--primary, #2563eb) !important;
+}
+
+.nav-group-title {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-chevron {
+  font-size: 10px;
+  transition: transform 0.25s ease;
+  opacity: 0.7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.nav-group.open > button.nav-group-header .nav-chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+  color: var(--primary, #38bdf8);
+}
+
+.nav-group-items {
+  display: none;
+  padding: 2px 0 6px 34px;
+}
+
+.nav-group.open > .nav-group-items {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px;
+}
+
+.nav-sub-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 12px !important;
+  color: #94a3b8 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  transition: all 0.15s ease !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.nav-sub-item::before {
+  content: "•";
+  color: #475569;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.nav-sub-item:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.nav-sub-item:hover::before {
+  color: #38bdf8;
+}
+
+.nav-sub-item.active {
+  color: #38bdf8 !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  font-weight: 600 !important;
+}
+
+.nav-sub-item.active::before {
+  color: #38bdf8;
+}
+
+/* RTL Support for Urdu Accordion */
+html[dir="rtl"] button.nav-group-header {
+  text-align: right;
+  direction: rtl;
+}
+html[dir="rtl"] .nav-group-title {
+  text-align: right;
+}
+html[dir="rtl"] .nav-group-items {
+  padding-left: 0;
+  padding-right: 34px;
+}
+html[dir="rtl"] .nav-group.active-group > button.nav-group-header {
+  border-left: none !important;
+  border-right: 3px solid var(--primary, #2563eb) !important;
+}
+
 .sidebar-footer {
   padding: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -260,24 +399,39 @@ a:hover {
 
 /* Topbar */
 .topbar {
-  height: var(--topbar-height);
+  min-height: var(--topbar-height);
+  height: auto;
   background: var(--card-bg);
   border-bottom: 1px solid var(--card-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
+  padding: 8px 24px;
   position: sticky;
   top: 0;
   z-index: 90;
+  gap: 16px;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   flex: 1;
-  max-width: 450px;
+  min-width: 0;
+}
+
+.topbar-quick-links {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1250px) {
+  .topbar-quick-links {
+    display: none;
+  }
 }
 
 .sidebar-toggle-btn {
@@ -867,3 +1021,205 @@ a:hover {
     display: block;
   }
 }
+
+/* ==========================================================================
+   Bilingual Localization (Urdu & English) + RTL Support
+   ========================================================================== */
+
+/* Language Switcher Pill in Topbar and Login */
+.lang-switch-box {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid var(--card-border, #e2e8f0);
+  border-radius: 20px;
+  padding: 3px 6px;
+  gap: 4px;
+  user-select: none;
+}
+
+[data-theme="dark"] .lang-switch-box {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.lang-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: var(--transition);
+  line-height: 1.2;
+}
+
+.lang-badge-btn:hover {
+  color: var(--primary);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.lang-badge-btn.active {
+  background: var(--primary);
+  color: #ffffff !important;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+}
+
+.lang-divider {
+  color: var(--card-border, #cbd5e1);
+  font-size: 11px;
+}
+
+/* RTL Layout when Urdu is Selected */
+html[dir="rtl"],
+body.rtl {
+  direction: rtl;
+  text-align: right;
+  font-family: 'Noto Sans Arabic', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4, html[dir="rtl"] h5, html[dir="rtl"] h6,
+html[dir="rtl"] .page-title, html[dir="rtl"] .card-title {
+  font-family: 'Noto Sans Arabic', 'Noto Nastaliq Urdu', "Segoe UI", Tahoma, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+html[dir="rtl"] .page-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+html[dir="rtl"] .page-subtitle {
+  font-size: 13.5px;
+  line-height: 1.6;
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .sidebar {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+html[dir="rtl"] .main-wrapper {
+  margin-left: 0;
+  margin-right: var(--sidebar-width);
+}
+
+html[dir="rtl"] .sidebar-header {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .nav-item {
+  text-align: right;
+}
+
+html[dir="rtl"] .nav-item .nav-badge {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+html[dir="rtl"] .topbar {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .topbar-left {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .topbar-quick-links {
+  margin-left: 0 !important;
+  margin-right: 12px !important;
+}
+
+html[dir="rtl"] .topbar-right {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .password-toggle-btn {
+  right: auto;
+  left: 12px;
+}
+
+html[dir="rtl"] .kpi-card {
+  text-align: right;
+}
+
+html[dir="rtl"] .card-header .card-title {
+  text-align: right;
+}
+
+/* Forms & Inputs in RTL */
+html[dir="rtl"] .form-control {
+  text-align: right;
+  direction: rtl;
+}
+
+html[dir="rtl"] select.form-control {
+  text-align: right;
+  direction: rtl;
+}
+
+html[dir="rtl"] .search-input {
+  text-align: right;
+  direction: rtl;
+  padding-right: 36px;
+  padding-left: 14px;
+}
+
+html[dir="rtl"] .search-icon {
+  right: 12px;
+  left: auto;
+}
+
+/* Tables in RTL */
+html[dir="rtl"] table {
+  text-align: right !important;
+  direction: rtl;
+}
+
+html[dir="rtl"] th,
+html[dir="rtl"] td {
+  text-align: right !important;
+}
+
+html[dir="rtl"] th:last-child,
+html[dir="rtl"] td:last-child {
+  text-align: left !important;
+}
+
+html[dir="rtl"] .text-right {
+  text-align: left !important;
+}
+
+html[dir="rtl"] .text-left {
+  text-align: right !important;
+}
+
+/* BiDi text isolation for numbers, rolls, dates and brackets */
+html[dir="rtl"] .badge,
+html[dir="rtl"] .role-badge,
+html[dir="rtl"] .kpi-value,
+html[dir="rtl"] .tag {
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 900px) {
+  html[dir="rtl"] .sidebar {
+    transform: translateX(100%);
+  }
+
+  html[dir="rtl"] .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  html[dir="rtl"] .main-wrapper {
+    margin-right: 0;
+  }
+}
+

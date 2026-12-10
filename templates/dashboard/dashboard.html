@@ -1,18 +1,18 @@
 {% extends 'base/base.html' %}
 {% load humanize %}
 
-{% block title %}{{ page_title }} | {{ school_settings.school_name }}{% endblock %}
+{% block title %}{% if IS_URDU %}ڈیش بورڈ{% else %}{{ page_title }}{% endif %} | {{ school_settings.school_name }}{% endblock %}
 
 {% block content %}
 <!-- Dashboard Welcome Header -->
 <div class="page-header">
     <div>
-        <h1 class="page-title">Welcome, {{ request.user.get_full_name|default:request.user.username }} 👋</h1>
-        <p class="page-subtitle">Here is the executive overview for {{ school_settings.school_name }} (Session: {{ school_settings.current_academic_session }})</p>
+        <h1 class="page-title">{% if IS_URDU %}خوش آمدید، {{ request.user.get_full_name|default:request.user.username }} 👋{% else %}Welcome, {{ request.user.get_full_name|default:request.user.username }} 👋{% endif %}</h1>
+        <p class="page-subtitle">{% if IS_URDU %}{{ school_settings.school_name }} کا تفصیلی جائزہ (تعلیمی سیشن: {{ school_settings.current_academic_session }}){% else %}Here is the executive overview for {{ school_settings.school_name }} (Session: {{ school_settings.current_academic_session }}){% endif %}</p>
     </div>
     <div>
         <span class="role-badge" style="font-size: 13px; padding: 6px 14px;">
-            Active Role: <strong>{{ request.user.get_role_display }}</strong>
+            {% if IS_URDU %}فعال کردار: <strong>{{ request.user.get_role_display_ur }}</strong>{% else %}Active Role: <strong>{{ request.user.get_role_display }}</strong>{% endif %}
         </span>
     </div>
 </div>
@@ -22,9 +22,9 @@
     <!-- Total Students -->
     <a href="{% url 'students:student_dashboard' %}" class="kpi-card" style="text-decoration: none; color: inherit;">
         <div class="kpi-info">
-            <span class="kpi-label">Enrolled Students</span>
+            <span class="kpi-label">{% if IS_URDU %}کل رجسٹرڈ طلباء{% else %}Enrolled Students{% endif %}</span>
             <span class="kpi-value">{{ stats.total_students }}</span>
-            <span class="kpi-subtext">Open Student Dashboard 🎓</span>
+            <span class="kpi-subtext">{% if IS_URDU %}اسٹوڈنٹ پورٹل کھولیں 🎓{% else %}Open Student Dashboard 🎓{% endif %}</span>
         </div>
         <div class="kpi-icon-box kpi-icon-blue">
             👨‍🎓
@@ -34,9 +34,9 @@
     <!-- Teaching Faculty -->
     <a href="{% url 'teachers:teacher_list' %}?staff_type=TEACHING" class="kpi-card" style="text-decoration: none; color: inherit;">
         <div class="kpi-info">
-            <span class="kpi-label">Teaching Faculty</span>
+            <span class="kpi-label">{% if IS_URDU %}تدریسی اساتذہ{% else %}Teaching Faculty{% endif %}</span>
             <span class="kpi-value">{{ stats.teaching_staff }}</span>
-            <span class="kpi-subtext">Qualified academic teachers</span>
+            <span class="kpi-subtext">{% if IS_URDU %}کوالیفائیڈ اساتذہ کا عملہ{% else %}Qualified academic teachers{% endif %}</span>
         </div>
         <div class="kpi-icon-box kpi-icon-cyan">
             👩‍🏫
@@ -46,9 +46,9 @@
     <!-- Non-Teaching Staff -->
     <a href="{% url 'teachers:teacher_list' %}?staff_type=NON_TEACHING" class="kpi-card" style="text-decoration: none; color: inherit;">
         <div class="kpi-info">
-            <span class="kpi-label">Non-Teaching Staff</span>
+            <span class="kpi-label">{% if IS_URDU %}غیر تدریسی عملہ{% else %}Non-Teaching Staff{% endif %}</span>
             <span class="kpi-value">{{ stats.non_teaching_staff }}</span>
-            <span class="kpi-subtext">Admin, Accounts & Operations</span>
+            <span class="kpi-subtext">{% if IS_URDU %}ایڈمن، اکاؤنٹس اور آپریشنز{% else %}Admin, Accounts & Operations{% endif %}</span>
         </div>
         <div class="kpi-icon-box kpi-icon-purple">
             💼
@@ -58,9 +58,9 @@
     <!-- Today's Attendance -->
     <div class="kpi-card">
         <div class="kpi-info">
-            <span class="kpi-label">Today's Attendance</span>
+            <span class="kpi-label">{% if IS_URDU %}آج کی حاضری{% else %}Today's Attendance{% endif %}</span>
             <span class="kpi-value">{{ stats.today_attendance_rate }}%</span>
-            <span class="kpi-subtext">{{ stats.present_students }} Present • {{ stats.absent_students }} Absent</span>
+            <span class="kpi-subtext">{% if IS_URDU %}{{ stats.present_students }} حاضر • {{ stats.absent_students }} غیر حاضر{% else %}{{ stats.present_students }} Present • {{ stats.absent_students }} Absent{% endif %}</span>
         </div>
         <div class="kpi-icon-box kpi-icon-green">
             📊
@@ -71,9 +71,9 @@
     {% if request.user.is_admin or request.user.is_principal %}
     <div class="kpi-card">
         <div class="kpi-info">
-            <span class="kpi-label">Monthly Collection</span>
+            <span class="kpi-label">{% if IS_URDU %}ماہانہ فیس وصولی{% else %}Monthly Collection{% endif %}</span>
             <span class="kpi-value">{{ school_settings.currency_symbol }} {{ stats.monthly_fee_collection|intcomma }}</span>
-            <span class="kpi-subtext" style="color: var(--danger);">Pending Dues: {{ school_settings.currency_symbol }} {{ stats.pending_dues|intcomma }}</span>
+            <span class="kpi-subtext" style="color: var(--danger);">{% if IS_URDU %}بقایا جات:{% else %}Pending Dues:{% endif %} {{ school_settings.currency_symbol }} {{ stats.pending_dues|intcomma }}</span>
         </div>
         <div class="kpi-icon-box kpi-icon-amber">
             💰
@@ -83,9 +83,9 @@
     <!-- Syllabus Progress for Teachers & Coordinators -->
     <div class="kpi-card">
         <div class="kpi-info">
-            <span class="kpi-label">Syllabus Completion</span>
+            <span class="kpi-label">{% if IS_URDU %}نصاب کی تکمیل{% else %}Syllabus Completion{% endif %}</span>
             <span class="kpi-value">{{ stats.syllabus_progress }}%</span>
-            <span class="kpi-subtext">On track for upcoming midterm</span>
+            <span class="kpi-subtext">{% if IS_URDU %}مقررہ شیڈول کے مطابق جاری{% else %}On track for upcoming midterm{% endif %}</span>
         </div>
         <div class="kpi-icon-box kpi-icon-amber">
             📖
@@ -99,10 +99,10 @@
     <div class="card-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 20px;">
         <div class="card-title" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
             <span style="font-size: 15px; font-weight: 800; color: var(--text-main);">
-                ⚡ Quick Action Command Center
+                {% if IS_URDU %}⚡ فوری ایکشن کمانڈ سینٹر{% else %}⚡ Quick Action Command Center{% endif %}
             </span>
             <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-                1-Click Direct Access
+                {% if IS_URDU %}ایک کلک فوری رسائی{% else %}1-Click Direct Access{% endif %}
             </span>
         </div>
     </div>
@@ -111,43 +111,43 @@
             <!-- 1. Marks Entry & Results -->
             <a href="{% url 'examinations:exam_list' %}" style="display: flex; flex-direction: column; padding: 16px; border-radius: 10px; background: #eff6ff; border: 1.5px solid #bfdbfe; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                 <div style="font-size: 26px; margin-bottom: 8px;">✍️</div>
-                <strong style="font-size: 14.5px; color: #1e40af; margin-bottom: 2px;">Enter Exam Marks</strong>
-                <span style="font-size: 11.5px; color: #3b82f6; font-weight: 600;">Marks entry & result cards</span>
+                <strong style="font-size: 14.5px; color: #1e40af; margin-bottom: 2px;">{% if IS_URDU %}امتحانی نمبرات درج کریں{% else %}Enter Exam Marks{% endif %}</strong>
+                <span style="font-size: 11.5px; color: #3b82f6; font-weight: 600;">{% if IS_URDU %}مارکس انٹری اور رزلٹ کارڈز{% else %}Marks entry & result cards{% endif %}</span>
             </a>
 
             <!-- 2. Daily Attendance -->
             <a href="{% url 'attendance:student_attendance' %}" style="display: flex; flex-direction: column; padding: 16px; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #a7f3d0; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                 <div style="font-size: 26px; margin-bottom: 8px;">📋</div>
-                <strong style="font-size: 14.5px; color: #065f46; margin-bottom: 2px;">Daily Attendance</strong>
-                <span style="font-size: 11.5px; color: #10b981; font-weight: 600;">Mark daily student attendance</span>
+                <strong style="font-size: 14.5px; color: #065f46; margin-bottom: 2px;">{% if IS_URDU %}روزانہ حاضری{% else %}Daily Attendance{% endif %}</strong>
+                <span style="font-size: 11.5px; color: #10b981; font-weight: 600;">{% if IS_URDU %}طلباء کی حاضری لگائیں{% else %}Mark daily student attendance{% endif %}</span>
             </a>
 
             <!-- 3. New Admission -->
             <a href="{% url 'students:student_add' %}" style="display: flex; flex-direction: column; padding: 16px; border-radius: 10px; background: #f5f3ff; border: 1.5px solid #ddd6fe; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                 <div style="font-size: 26px; margin-bottom: 8px;">➕</div>
-                <strong style="font-size: 14.5px; color: #5b21b6; margin-bottom: 2px;">New Admission</strong>
-                <span style="font-size: 11.5px; color: #8b5cf6; font-weight: 600;">Register student enrollment</span>
+                <strong style="font-size: 14.5px; color: #5b21b6; margin-bottom: 2px;">{% if IS_URDU %}نیا داخلہ{% else %}New Admission{% endif %}</strong>
+                <span style="font-size: 11.5px; color: #8b5cf6; font-weight: 600;">{% if IS_URDU %}طلباء کا نیا اندراج رجسٹر کریں{% else %}Register student enrollment{% endif %}</span>
             </a>
 
             <!-- 4. Fee Management -->
             <a href="{% url 'fees:fee_dashboard' %}" style="display: flex; flex-direction: column; padding: 16px; border-radius: 10px; background: #fffbeb; border: 1.5px solid #fde68a; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                 <div style="font-size: 26px; margin-bottom: 8px;">💵</div>
-                <strong style="font-size: 14.5px; color: #92400e; margin-bottom: 2px;">Fee Vouchers</strong>
-                <span style="font-size: 11.5px; color: #d97706; font-weight: 600;">Invoices & payment records</span>
+                <strong style="font-size: 14.5px; color: #92400e; margin-bottom: 2px;">{% if IS_URDU %}فیس واؤچرز{% else %}Fee Vouchers{% endif %}</strong>
+                <span style="font-size: 11.5px; color: #d97706; font-weight: 600;">{% if IS_URDU %}انوائسز اور ادائیگی کا ریکارڈ{% else %}Invoices & payment records{% endif %}</span>
             </a>
 
             <!-- 5. Student ID Cards -->
             <a href="{% url 'students:batch_id_cards' %}" style="display: flex; flex-direction: column; padding: 16px; border-radius: 10px; background: #f0fdfa; border: 1.5px solid #99f6e4; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                 <div style="font-size: 26px; margin-bottom: 8px;">🪪</div>
-                <strong style="font-size: 14.5px; color: #115e59; margin-bottom: 2px;">Batch ID Cards</strong>
-                <span style="font-size: 11.5px; color: #14b8a6; font-weight: 600;">Print student identity cards</span>
+                <strong style="font-size: 14.5px; color: #115e59; margin-bottom: 2px;">{% if IS_URDU %}بیچ شناختی کارڈز{% else %}Batch ID Cards{% endif %}</strong>
+                <span style="font-size: 11.5px; color: #14b8a6; font-weight: 600;">{% if IS_URDU %}طلباء شناختی کارڈز پرنٹ کریں{% else %}Print student identity cards{% endif %}</span>
             </a>
 
             <!-- 6. Reports & Results Hub -->
             <a href="{% url 'reports:reports_hub' %}" style="display: flex; flex-direction: column; padding: 16px; border-radius: 10px; background: #fdf2f8; border: 1.5px solid #fbcfe8; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                 <div style="font-size: 26px; margin-bottom: 8px;">📈</div>
-                <strong style="font-size: 14.5px; color: #9d174d; margin-bottom: 2px;">Reports Center</strong>
-                <span style="font-size: 11.5px; color: #ec4899; font-weight: 600;">Academic & administrative reports</span>
+                <strong style="font-size: 14.5px; color: #9d174d; margin-bottom: 2px;">{% if IS_URDU %}رپورٹس سینٹر{% else %}Reports Center{% endif %}</strong>
+                <span style="font-size: 11.5px; color: #ec4899; font-weight: 600;">{% if IS_URDU %}تعلیمی اور انتظامی رپورٹس{% else %}Academic & administrative reports{% endif %}</span>
             </a>
         </div>
     </div>
@@ -159,9 +159,9 @@
     <div class="card">
         <div class="card-header">
             <div class="card-title">
-                <span>🕒 Recent System Activity Log</span>
+                <span>{% if IS_URDU %}🕒 سسٹم سرگرمیاں (آڈٹ لاگ){% else %}🕒 Recent System Activity Log{% endif %}</span>
             </div>
-            <span style="font-size: 12px; color: var(--text-muted);">Real-time audit trail</span>
+            <span style="font-size: 12px; color: var(--text-muted);">{% if IS_URDU %}ریئل ٹائم آڈٹ ٹریل{% else %}Real-time audit trail{% endif %}</span>
         </div>
         <div class="card-body">
             {% if recent_activities %}
@@ -179,14 +179,14 @@
                             <strong>{{ log.user.username|default:"System" }}</strong>: {{ log.description }}
                         </div>
                         <div class="activity-time">
-                            {{ log.created_at|timesince }} ago • Module: {{ log.module }}
+                            {{ log.created_at|timesince }} {% if IS_URDU %}پہلے{% else %}ago{% endif %} • {% if IS_URDU %}ماڈیول:{% else %}Module:{% endif %} {{ log.module }}
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             {% else %}
                 <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">
-                    No activities recorded yet.
+                    {% if IS_URDU %}ابھی تک کوئی سرگرمی ریکارڈ نہیں ہوئی۔{% else %}No activities recorded yet.{% endif %}
                 </p>
             {% endif %}
         </div>
@@ -196,9 +196,9 @@
     <div class="card">
         <div class="card-header">
             <div class="card-title">
-                <span>🔔 Notices & Alerts</span>
+                <span>{% if IS_URDU %}🔔 نوٹسز اور اعلانات{% else %}🔔 Notices & Alerts{% endif %}</span>
             </div>
-            <a href="{% url 'core:notifications' %}" style="font-size: 12px; font-weight: 600;">View All ➔</a>
+            <a href="{% url 'core:notifications' %}" style="font-size: 12px; font-weight: 600;">{% if IS_URDU %}تمام دیکھیں ➔{% else %}View All ➔{% endif %}</a>
         </div>
         <div class="card-body">
             {% if notifications %}
@@ -210,13 +210,13 @@
                     </div>
                     <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.4;">{{ notif.message }}</p>
                     <span style="font-size: 11px; color: var(--text-light); margin-top: 4px; display: inline-block;">
-                        {{ notif.created_at|timesince }} ago
+                        {{ notif.created_at|timesince }} {% if IS_URDU %}پہلے{% else %}ago{% endif %}
                     </span>
                 </div>
                 {% endfor %}
             {% else %}
                 <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">
-                    No notifications at this time.
+                    {% if IS_URDU %}اس وقت کوئی اطلاع موجود نہیں ہے۔{% else %}No notifications at this time.{% endif %}
                 </p>
             {% endif %}
         </div>

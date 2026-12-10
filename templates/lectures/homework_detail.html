@@ -46,6 +46,23 @@
         <div style="font-size: 14px; color: var(--text-main); line-height: 1.6; background: var(--bg-main); padding: 14px; border-radius: var(--radius-sm);">
             {{ homework.description|linebreaks }}
         </div>
+        {% if homework.diary_photo_url %}
+        <div style="margin-top: 16px; background: #0f172a; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #334155;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #f8fafc; font-size: 13px; font-weight: 700;">
+                <span>📸 ڈائری کی اصل تصویر | Official Diary / Board Photo</span>
+                <a href="{{ homework.diary_photo_url }}" target="_blank" download class="btn btn-sm btn-primary" style="font-size: 11.5px; padding: 4px 12px;">
+                    ⬇️ تصویر محفوظ کریں (Save Photo)
+                </a>
+            </div>
+            <a href="{{ homework.diary_photo_url }}" target="_blank" title="Click to view full image">
+                <img src="{{ homework.diary_photo_url }}" alt="Diary Picture" style="max-height: 480px; max-width: 100%; border-radius: 8px; object-fit: contain; cursor: zoom-in; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
+            </a>
+            <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">
+                💡 بڑی اور واضح تصویر دیکھنے کے لیے تصویر پر کلک کریں (Click photo to open full resolution)
+            </div>
+        </div>
+        {% endif %}
+
         {% if homework.attachment %}
         <div style="margin-top: 12px;">
             <a href="{{ homework.attachment.url }}" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">

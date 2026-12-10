@@ -1,24 +1,26 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}
+{% if IS_URDU %}والدین اور فیکلٹی براڈکاسٹ سینٹر - اسکول ERP{% else %}{{ page_title }}{% endif %}
+{% endblock %}
 
 {% block content %}
-<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
     <div>
         <h1 class="page-title" style="font-size: 24px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">
-            💬 Parent & Faculty Broadcast Center
+            💬 {% if IS_URDU %}والدین اور فیکلٹی براڈکاسٹ سینٹر{% else %}Parent & Faculty Broadcast Center{% endif %}
         </h1>
         <p class="page-subtitle" style="color: var(--text-muted); font-size: 14px;">
-            Compose personalized WhatsApp & SMS alerts with dynamic variable insertion, automatic contact lookup, and instant dispatch logging.
+            {% if IS_URDU %}واٹس ایپ اور ایس ایم ایس پیغامات تیار کریں، رابطہ خودکار تلاش اور فوری ترسیل کا انتظام{% else %}Compose personalized WhatsApp & SMS alerts with dynamic variable insertion, automatic contact lookup, and instant dispatch logging.{% endif %}
         </p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{% url 'communication:template_list' %}" class="btn btn-outline">
-            📋 Message Templates
+            📋 {% if IS_URDU %}میسج ٹیمپلیٹس{% else %}Message Templates{% endif %}
         </a>
         <a href="{% url 'communication:history' %}" class="btn btn-outline">
-            📜 Dispatch History
+            📜 {% if IS_URDU %}ترسیل کی تاریخ{% else %}Dispatch History{% endif %}
         </a>
     </div>
 </div>
@@ -29,20 +31,20 @@
     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px;">
         <div>
             <div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #166534; margin-bottom: 6px;">
-                <span>✅</span> Message Ready for {{ target_name }} ({{ target_phone }})
+                <span>✅</span> {% if IS_URDU %}{{ target_name }} ({{ target_phone }}) کے لیے پیغام تیار ہے{% else %}Message Ready for {{ target_name }} ({{ target_phone }}){% endif %}
             </div>
             <p style="font-size: 13px; color: #15803d; margin-bottom: 12px;">
-                The message below has been formatted and logged into the system audit trail. Click below to launch WhatsApp Web or mobile app directly with the pre-filled text.
+                {% if IS_URDU %}درج ذیل پیغام تیار کر کے آڈٹ ٹریل میں محفوظ کر دیا گیا ہے۔ واٹس ایپ ویب یا ایپ میں کھولنے کے لیے نیچے بٹن دبائیں۔{% else %}The message below has been formatted and logged into the system audit trail. Click below to launch WhatsApp Web or mobile app directly with the pre-filled text.{% endif %}
             </p>
             <div style="background: #ffffff; padding: 12px 16px; border-radius: 8px; border: 1px solid #bbf7d0; font-family: monospace; font-size: 13px; color: #1e293b; white-space: pre-wrap; margin-bottom: 14px;">
                 {{ generated_message }}
             </div>
-            <div style="display: flex; gap: 12px; align-items: center;">
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                 <a href="{{ whatsapp_url }}" target="_blank" class="btn btn-success" style="background: #16a34a; color: white; padding: 10px 20px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; border-radius: 8px;">
-                    <span>🟢</span> Open in WhatsApp Web / App
+                    <span>🟢</span> {% if IS_URDU %}واٹس ایپ ویب / ایپ میں کھولیں{% else %}Open in WhatsApp Web / App{% endif %}
                 </a>
-                <button onclick="navigator.clipboard.writeText(`{{ generated_message|escapejs }}`); alert('Message copied to clipboard!');" class="btn btn-outline" style="border-color: #86efac; color: #166534;">
-                    📋 Copy Text to Clipboard
+                <button onclick="navigator.clipboard.writeText(`{{ generated_message|escapejs }}`); alert('{% if IS_URDU %}پیغام کلپ بورڈ پر کاپی ہو گیا!{% else %}Message copied to clipboard!{% endif %}');" class="btn btn-outline" style="border-color: #86efac; color: #166534;">
+                    📋 {% if IS_URDU %}پیغام کاپی کریں{% else %}Copy Text to Clipboard{% endif %}
                 </button>
             </div>
         </div>
@@ -50,11 +52,11 @@
 </div>
 {% endif %}
 
-<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
     <!-- Broadcast Form Card -->
     <div class="card" style="background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
         <div class="card-header" style="padding: 18px 24px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 16px;">
-            ✏️ Compose Broadcast / Direct Alert
+            ✏️ {% if IS_URDU %}نیا الرٹ یا پیغام تیار کریں{% else %}Compose Broadcast / Direct Alert{% endif %}
         </div>
         <div class="card-body" style="padding: 24px;">
             <form method="POST" id="broadcastForm">
@@ -64,31 +66,37 @@
                 <!-- Channel & Recipient Type -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                     <div class="form-group">
-                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Channel</label>
+                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
+                            {% if IS_URDU %}ذریعہ (چینل){% else %}Channel{% endif %}
+                        </label>
                         <select name="channel" class="form-control" id="channelSelect">
-                            <option value="WHATSAPP">WhatsApp Message</option>
-                            <option value="SMS">Manual SMS / Text</option>
+                            <option value="WHATSAPP">{% if IS_URDU %}واٹس ایپ پیغام{% else %}WhatsApp Message{% endif %}</option>
+                            <option value="SMS">{% if IS_URDU %}دستی ایس ایم ایس{% else %}Manual SMS / Text{% endif %}</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Target Recipient Group</label>
+                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
+                            {% if IS_URDU %}ہدف وصول کنندہ گروپ{% else %}Target Recipient Group{% endif %}
+                        </label>
                         <select name="recipient_type" class="form-control" id="recipientTypeSelect" onchange="toggleRecipientType()">
-                            <option value="STUDENT">Individual Student / Parent</option>
-                            <option value="TEACHER">Faculty / Staff Member</option>
-                            <option value="CUSTOM">Custom Phone Number</option>
+                            <option value="STUDENT">{% if IS_URDU %}طالب علم / سرپرست{% else %}Individual Student / Parent{% endif %}</option>
+                            <option value="TEACHER">{% if IS_URDU %}فیکلٹی / عملہ ممبر{% else %}Faculty / Staff Member{% endif %}</option>
+                            <option value="CUSTOM">{% if IS_URDU %}کسٹم فون نمبر{% else %}Custom Phone Number{% endif %}</option>
                         </select>
                     </div>
                 </div>
 
                 <!-- Recipient Selector: Student -->
                 <div class="form-group" id="studentSelectGroup" style="margin-bottom: 20px;">
-                    <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Select Student / Guardian</label>
+                    <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
+                        {% if IS_URDU %}طالب علم / سرپرست منتخب کریں{% else %}Select Student / Guardian{% endif %}
+                    </label>
                     <select name="student_id" class="form-control" id="studentSelect">
-                        <option value="">-- Choose a Student --</option>
+                        <option value="">{% if IS_URDU %}-- طالب علم منتخب کریں --{% else %}-- Choose a Student --{% endif %}</option>
                         {% for stu in students %}
                         <option value="{{ stu.id }}" data-phone="{{ stu.guardian_phone }}" data-name="{{ stu.get_full_name }}" data-guardian="{{ stu.guardian_name }}" data-class="{{ stu.current_class.name }}-{{ stu.current_section.name }}">
-                            {{ stu.admission_number }} - {{ stu.get_full_name }} (Class: {{ stu.current_class.name }}-{{ stu.current_section.name }} | Parent: {{ stu.guardian_name }} - {{ stu.guardian_phone }})
+                            {{ stu.admission_number }} - {{ stu.get_full_name }} ({% if IS_URDU %}کلاس{% else %}Class{% endif %}: {{ stu.current_class.name }}-{{ stu.current_section.name }} | {% if IS_URDU %}والد{% else %}Parent{% endif %}: {{ stu.guardian_name }} - {{ stu.guardian_phone }})
                         </option>
                         {% endfor %}
                     </select>
@@ -96,9 +104,11 @@
 
                 <!-- Recipient Selector: Teacher -->
                 <div class="form-group" id="teacherSelectGroup" style="margin-bottom: 20px; display: none;">
-                    <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Select Teacher / Staff</label>
+                    <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
+                        {% if IS_URDU %}استاد / اسٹاف منتخب کریں{% else %}Select Teacher / Staff{% endif %}
+                    </label>
                     <select name="teacher_id" class="form-control" id="teacherSelect">
-                        <option value="">-- Choose a Teacher --</option>
+                        <option value="">{% if IS_URDU %}-- استاد منتخب کریں --{% else %}-- Choose a Teacher --{% endif %}</option>
                         {% for tch in teachers %}
                         <option value="{{ tch.id }}" data-phone="{{ tch.phone_number }}" data-name="{{ tch.get_full_name }}">
                             {{ tch.employee_id }} - {{ tch.get_full_name }} ({{ tch.get_designation_display }} | {{ tch.phone_number }})
@@ -110,20 +120,26 @@
                 <!-- Custom Phone / Name -->
                 <div id="customGroup" style="display: none; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                     <div class="form-group">
-                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Recipient Name</label>
-                        <input type="text" name="custom_name" class="form-control" placeholder="e.g. Mr. Tariq Khan">
+                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
+                            {% if IS_URDU %}وصول کنندہ کا نام{% else %}Recipient Name{% endif %}
+                        </label>
+                        <input type="text" name="custom_name" class="form-control" placeholder="{% if IS_URDU %}مثلاً محمد طارق خان{% else %}e.g. Mr. Tariq Khan{% endif %}">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Phone Number</label>
+                        <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
+                            {% if IS_URDU %}موبائل نمبر{% else %}Phone Number{% endif %}
+                        </label>
                         <input type="text" name="custom_phone" class="form-control" placeholder="03001234567">
                     </div>
                 </div>
 
                 <!-- Template Picker -->
                 <div class="form-group" style="margin-bottom: 20px;">
-                    <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Load Reusable Template (Optional)</label>
+                    <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
+                        {% if IS_URDU %}پہلے سے موجود ٹیمپلیٹ منتخب کریں (اختیاری){% else %}Load Reusable Template (Optional){% endif %}
+                    </label>
                     <select name="template_id" class="form-control" id="templateSelect" onchange="loadTemplateBody()">
-                        <option value="">-- Start with Blank Message or Pick Template --</option>
+                        <option value="">{% if IS_URDU %}-- خالی پیغام سے شروع کریں یا ٹیمپلیٹ منتخب کریں --{% else %}-- Start with Blank Message or Pick Template --{% endif %}</option>
                         {% for t in templates %}
                         <option value="{{ t.id }}" data-body="{{ t.body }}">
                             [{{ t.get_category_display }}] {{ t.title }}
@@ -135,15 +151,15 @@
                 <!-- Message Body -->
                 <div class="form-group" style="margin-bottom: 20px;">
                     <label class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">
-                        Message Body <span style="color: var(--danger);">*</span>
+                        {% if IS_URDU %}پیغام کا متن{% else %}Message Body{% endif %} <span style="color: var(--danger);">*</span>
                     </label>
-                    <textarea name="message_body" id="messageBody" class="form-control" rows="6" placeholder="Type your message here or select a template above... Dynamic tags like {student_name}, {guardian_name}, {class_name}, {date} will be automatically substituted." required></textarea>
+                    <textarea name="message_body" id="messageBody" class="form-control" rows="6" placeholder="{% if IS_URDU %}اپنا پیغام یہاں درج کریں یا اوپر سے ٹیمپلیٹ منتخب کریں۔ متحرک ٹیگز جیسے {student_name}, {guardian_name}, {class_name}, {date} خودکار طور پر تبدیل ہو جائیں گے۔{% else %}Type your message here or select a template above... Dynamic tags like {student_name}, {guardian_name}, {class_name}, {date} will be automatically substituted.{% endif %}" required></textarea>
                 </div>
 
                 <!-- Submit Button -->
                 <div style="display: flex; justify-content: flex-end; gap: 12px;">
                     <button type="submit" class="btn btn-primary" style="padding: 12px 28px; font-weight: 700; font-size: 15px;">
-                        🚀 Generate & Dispatch Alert
+                        🚀 {% if IS_URDU %}پیغام تیار اور ارسال کریں{% else %}Generate & Dispatch Alert{% endif %}
                     </button>
                 </div>
             </form>
@@ -154,39 +170,39 @@
     <div>
         <div class="card" style="background: #f8fafc; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px; padding: 20px;">
             <h3 style="font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">
-                🏷️ Dynamic Variable Placeholders
+                🏷️ {% if IS_URDU %}متحرک ویری ایبل ٹیگز{% else %}Dynamic Variable Placeholders{% endif %}
             </h3>
             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-                Include these placeholders inside your templates or messages. They will automatically be populated from database records:
+                {% if IS_URDU %}اپنے پیغامات میں یہ ٹیگز شامل کریں، سسٹم ڈیٹا بیس سے خودکار تفصیلات درج کر دے گا:{% else %}Include these placeholders inside your templates or messages. They will automatically be populated from database records:{% endif %}
             </p>
             <div style="display: flex; flex-direction: column; gap: 8px;">
                 <div style="font-size: 12px; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <code style="color: #2563eb; font-weight: 700;">{student_name}</code> — Student Full Name
+                    <code style="color: #2563eb; font-weight: 700;">{student_name}</code> — {% if IS_URDU %}طالب علم کا نام{% else %}Student Full Name{% endif %}
                 </div>
                 <div style="font-size: 12px; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <code style="color: #2563eb; font-weight: 700;">{guardian_name}</code> — Father / Guardian Name
+                    <code style="color: #2563eb; font-weight: 700;">{guardian_name}</code> — {% if IS_URDU %}والد / سرپرست کا نام{% else %}Father / Guardian Name{% endif %}
                 </div>
                 <div style="font-size: 12px; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <code style="color: #2563eb; font-weight: 700;">{class_name}</code> — e.g. Class 8-A
+                    <code style="color: #2563eb; font-weight: 700;">{class_name}</code> — {% if IS_URDU %}کلاس کا نام (مثلاً Class 8-A){% else %}e.g. Class 8-A{% endif %}
                 </div>
                 <div style="font-size: 12px; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <code style="color: #2563eb; font-weight: 700;">{date}</code> — Current Date (e.g. 28-Sep-2026)
+                    <code style="color: #2563eb; font-weight: 700;">{date}</code> — {% if IS_URDU %}موجودہ تاریخ{% else %}Current Date (e.g. 28-Sep-2026){% endif %}
                 </div>
                 <div style="font-size: 12px; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <code style="color: #2563eb; font-weight: 700;">{fee_month}</code> — Fee Billing Month
+                    <code style="color: #2563eb; font-weight: 700;">{fee_month}</code> — {% if IS_URDU %}فیس کا مہینہ{% else %}Fee Billing Month{% endif %}
                 </div>
                 <div style="font-size: 12px; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <code style="color: #2563eb; font-weight: 700;">{due_amount}</code> — Pending Dues Amount
+                    <code style="color: #2563eb; font-weight: 700;">{due_amount}</code> — {% if IS_URDU %}بقایا رقم{% else %}Pending Dues Amount{% endif %}
                 </div>
             </div>
         </div>
 
         <div class="card" style="background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0; padding: 20px;">
             <h3 style="font-size: 15px; font-weight: 700; color: #166534; margin-bottom: 8px;">
-                💡 1-Click WhatsApp Direct
+                💡 {% if IS_URDU %}1-کلک سے واٹس ایپ پر ارسال{% else %}1-Click WhatsApp Direct{% endif %}
             </h3>
             <p style="font-size: 12px; color: #15803d; line-height: 1.5;">
-                When you click Dispatch, a direct WhatsApp API link with encoded text is created. This allows staff to send official circulars from their browser WhatsApp Web without needing an expensive third-party gateway!
+                {% if IS_URDU %}ارسال کے بٹن پر کلک کرنے سے واٹس ایپ کا براؤزر لنک تیار ہو جاتا ہے۔ اس سے بغیر کسی مہنگے گیٹ وے کے براہ راست پیغامات بھیجے جا سکتے ہیں!{% else %}When you click Dispatch, a direct WhatsApp API link with encoded text is created. This allows staff to send official circulars from their browser WhatsApp Web without needing an expensive third-party gateway!{% endif %}
             </p>
         </div>
     </div>

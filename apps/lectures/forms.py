@@ -34,15 +34,24 @@ class DailyLectureForm(forms.ModelForm):
 class HomeworkForm(forms.ModelForm):
     class Meta:
         model = Homework
-        fields = ['class_room', 'section', 'subject', 'title', 'description', 'assigned_date', 'due_date', 'status', 'attachment']
+        fields = [
+            'class_room', 'section', 'subject', 'title', 'description',
+            'assigned_date', 'due_date', 'status', 'diary_image', 'attachment'
+        ]
         widgets = {
             'class_room': forms.Select(attrs={'class': 'form-control'}),
             'section': forms.Select(attrs={'class': 'form-control'}),
             'subject': forms.Select(attrs={'class': 'form-control'}),
-            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Science Chapter 2 Review Questions'}),
-            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Complete questions 1 to 8 on homework copy...'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Daily Class Diary / Science Chapter 2 Questions'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Optional: instructions, book page numbers, or notes...'}),
             'assigned_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'status': forms.Select(attrs={'class': 'form-control'}),
-            'attachment': forms.FileInput(attrs={'class': 'form-control'}),
+            'diary_image': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+                'id': 'id_diary_image',
+                'onchange': 'previewDiaryImage(this)'
+            }),
+            'attachment': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.doc,.docx,.zip'}),
         }
